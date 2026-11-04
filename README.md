@@ -1,2 +1,180 @@
 # Chakra
-Chakra: a calm, offline-first PWA that helps autistic children speak, communicate and learn through their own interests. Picture talker board, word and sentence builder, errorless games, finger tracing, visual schedules and parent progress tracking. English plus Hindi, Gujarati, Marathi and Tamil. No ads, no tracking, all data stays on the device.
+
+> **Special care for my special little one.**
+
+Chakra is a calm, offline-first app (PWA) that helps an autistic child speak, communicate and learn
+through his own interests: ceiling fans, wheels, washing machines. It has a picture vocabulary,
+choices that encourage requests, a sentence builder from 2 words to 5, errorless games, and a
+hidden parent area. It is in English plus Hindi, Gujarati, Marathi, Tamil, Bengali and Odia. There
+are no ads, no accounts and no tracking, and all data stays on the device.
+
+"Chakra" means wheel, a nod to his love of things that spin.
+
+> **Not a medical tool.** Chakra is a home-practice and communication support tool. It does not
+> replace a speech therapist, occupational therapist, special educator or developmental
+> paediatrician, and it makes no medical, diagnostic or therapeutic claims.
+
+## Status
+
+| Phase | What                                                               | State   |
+| ----- | ------------------------------------------------------------------ | ------- |
+| 1     | Foundation, Words, Choices, Sentences                              | ✅ done |
+| 2     | Talker (picture communication board / AAC)                         | next    |
+| 3     | Play (mini-games) + Trace (pre-writing)                            | planned |
+| 4     | My Day (schedule, First/Then, timer, tokens, stories, calm corner) | planned |
+| 5     | My Things + video modeling + mirror                                | planned |
+| 6     | Progress dashboard, therapist summary, backup, profiles            | planned |
+
+See [PLAN.md](PLAN.md) for the structure and data model, [DECISIONS.md](DECISIONS.md) for the
+choices made and why, and [QA.md](QA.md) for the manual test checklist.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open the address it prints (usually http://localhost:5173). Other commands:
+
+| Command                           | Does                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| `npm run build`                   | Type-checks and builds the offline app into `dist/`                             |
+| `npm run preview`                 | Serves the built app at http://localhost:4173 (with the offline service worker) |
+| `npm test`                        | Unit tests (Vitest)                                                             |
+| `npm run test:e2e`                | Smoke tests in a phone-sized browser (Playwright; run `npm run build` first)    |
+| `npm run lint` / `npm run format` | ESLint / Prettier                                                               |
+| `npm run icons`                   | Re-draws the app icons from `public/favicon.svg`                                |
+
+## Put it online for free
+
+The built app is a plain folder of static files (`dist/`). It uses relative paths and `#/` links,
+so it works from any address or sub-folder.
+
+- **Netlify Drop:** run `npm run build`, then drag the `dist` folder onto
+  https://app.netlify.com/drop.
+- **GitHub Pages:** build, then publish the `dist` folder (for example with the
+  `actions/deploy-pages` workflow, or by pushing `dist` to a `gh-pages` branch).
+- **Cloudflare Pages:** connect the repository, set the build command to `npm run build` and the
+  output folder to `dist`.
+
+The site must be served over **https** (all three above do this) for installing and offline use to
+work.
+
+## Install it on a phone or tablet
+
+1. Open the site once while online, in **Chrome** (Android) or **Safari** (iPad/iPhone).
+2. Android: tap the menu ⋮ and choose **Install app** (or **Add to Home screen**).
+   iPad/iPhone: tap **Share**, then **Add to Home Screen**.
+3. Open Chakra from the home screen icon. Everything is now stored on the device, and it works in
+   airplane mode.
+
+## Keep him inside the app (screen pinning)
+
+- **Android:** Settings → Security (or "Security & privacy" → "More security settings") → **App
+  pinning** → on. Open Chakra, open the Recent apps view, tap the Chakra icon, then **Pin**. To
+  unpin, hold Back and Overview (or swipe up and hold).
+- **iPad / iPhone:** Settings → Accessibility → **Guided Access** → on, and set a passcode. Open
+  Chakra and triple-click the side (or Home) button, then tap Start.
+
+The child never sees settings or links. The parent area opens only when you **press and hold the
+top-right corner for 3 seconds**, then answer a simple sum.
+
+## Make it his: words, phrases, photos, voice
+
+Most changes are made **inside the app** (parent area) and are saved on the device:
+
+| I want to…                                      | Where                                                                            |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| Record my voice for a word                      | Parent area → Words, photos & voice → **Record**                                 |
+| Use a photo of his real fan / cup               | Parent area → Words, photos & voice → **Add photo** (or per pair in **Choices**) |
+| Rename "Dadi" to "Ba"                           | Parent area → Words → Show: _Family words_ → **Rename**                          |
+| Add a new word                                  | Parent area → Words → **Add a new word**                                         |
+| Add a sentence or his own phrase ("go running") | Parent area → Sentences → **Make your own sentence**                             |
+| Add a choice pair                               | Parent area → Choices → **Add a pair**                                           |
+| Change his favourite / broaden it               | Parent area → Settings → **His favourite**                                       |
+
+Recordings always play first, before the device's own voice.
+
+Video clips for video modeling come in Phase 5.
+
+### Editing the built-in content (for helpers comfortable with a text editor)
+
+All built-in words, sentences, choice pairs, interests and child-screen text are in one file:
+[`src/content/content.ts`](src/content/content.ts). It is heavily commented. Each word has one line
+of text per language. Each sentence is written per language as picture cards **in that language's
+order**:
+
+```ts
+en: 'me: I | want: want | water: water',
+hi: 'me: मुझे | water: पानी | want: चाहिए',
+```
+
+Run `npm test` after editing. It checks that every sentence uses real words, that every word has a
+picture, and that no id is used twice.
+
+## Languages
+
+English is the main language and is complete. Hindi, Gujarati, Marathi, Tamil, Bengali and Odia
+have full drafts. **All non-English text was written without a native speaker. Please ask a family
+member or your child's therapist to check the language you use.** Items we are least sure of are
+marked `review: [...]` in the content file. The parent area lists them under **Audio & language
+check**, together with missing translations and missing device voices.
+
+Only one language is used at a time. The parent chooses it in Settings, and the child cannot
+switch. With the **Home-word audio** option, pictures and labels stay in English but your
+home-language recording plays (picture of water, your voice says "pani").
+
+### Add or swap a language (e.g. Telugu)
+
+1. In `src/content/types.ts`, add `'te'` to the `Lang` type.
+2. In `src/content/content.ts`, add Telugu to `languages` (name, native name, `ttsLangs: ['te-IN']`,
+   font), and add a `te: { ... }` block to `ui`.
+3. Add `te: '...'` to words and sentences. Anything missing simply shows in English and is listed in
+   the parent area.
+4. Add the font: `npm install @fontsource/noto-sans-telugu`, then import its `telugu-400.css` and
+   `telugu-700.css` in `src/main.tsx`.
+
+No other code changes are needed.
+
+### Device voices
+
+Sound for any word is played in this order: **your recording → the device's text-to-speech voice
+for the language → the word shown clearly on screen** (listed for you in the parent area). On
+Android you can add voices in Settings → System → Languages → Text-to-speech → Google speech
+services → Install voice data. Download them while online, and they then work offline.
+
+## Backing up
+
+Today all data lives in this browser on this device. Install the app to the home screen so the
+browser keeps it, and avoid "Clear site data". A one-file backup/restore (JSON plus media in a zip)
+arrives in Phase 6.
+
+## Privacy
+
+There is no backend, no accounts, no analytics, no ads and no third-party code at run time. After
+install, the app makes no network calls. The camera and microphone are used only when a parent
+presses Record or Add photo. See the in-app **Privacy** page.
+
+## Project layout
+
+```
+src/content/      content.ts (the one editable content file), types, helpers
+src/audio/        speech fallback, text-to-speech, synthesised sound effects, recorder
+src/db/           IndexedDB (idb) storage, storage estimate
+src/state/        Zustand stores: settings, library (built-in + parent content), session, log
+src/illustrations original SVG drawings in code (~160 pictures)
+src/themes/       interest engine and rewards
+src/learning/     errorless difficulty ladder, gentle prompt timer, letter link
+src/features/     home, words, choices, sentences, done, parent (each lazy-loaded)
+tests/e2e/        Playwright smoke tests
+```
+
+All sound effects (fan whir, washing-machine hum, wheel roll, chime, pops) are synthesised live
+with the Web Audio API. All pictures are original SVG drawn in code. No downloaded or copyrighted
+media is used.

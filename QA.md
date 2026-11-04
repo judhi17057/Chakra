@@ -1,0 +1,109 @@
+# Manual QA checklist
+
+Run on a real low-cost Android phone (Chrome) and, if possible, an iPad (Safari). Tick each line.
+Automated checks (`npm test`, `npm run test:e2e`) cover much of this, but a human eye and ear
+matter here.
+
+## Never-ever rules (check on every screen)
+
+- [ ] **No screen anywhere says "wrong"**, "try again", "incorrect", or shows red/failure states
+      (also checked automatically by `src/test/noWrong.test.ts`).
+- [ ] **No flashing, flickering, shaking or strobing anywhere.** Rewards fade gently. Nothing moves
+      fast.
+- [ ] No sudden loud sound. All sounds are soft and fade in and out at default volume.
+- [ ] No countdowns or visible timers on child screens.
+- [ ] Nothing earned is ever taken away. There are no points or streaks.
+- [ ] No external links and no way to leave the app from child screens.
+
+## Install and offline
+
+- [ ] Open the site online → Install app / Add to Home Screen → the icon appears.
+- [ ] Airplane mode on → open from the icon → home, Words, Choices, Sentences, parent area all
+      work.
+- [ ] Fonts show correctly offline in every language (no boxes or tofu).
+
+## Child-proofing
+
+- [ ] Pinch and double-tap do not zoom on child screens. Pull-down does not refresh.
+- [ ] Long-press on pictures shows no menu or text selection.
+- [ ] A quick tap on the top-right corner does nothing. Holding it 3 s shows the sum. A wrong
+      answer shows a new sum. The right answer opens the parent area.
+- [ ] Screen pinning (Android) / Guided Access (iPad) works with the app.
+
+## Home
+
+- [ ] Shows only the tiles chosen in Settings (default: Words, Choices, Sentences).
+- [ ] Tiles are big (≥ 72 px) with a picture and a small label in the active language.
+
+## Words
+
+- [ ] Category tiles show only the categories chosen in Settings.
+- [ ] One big picture at a time. Tapping it says the word, the picture moves gently (fan turns,
+      wheel rolls) and a soft matching sound plays.
+- [ ] The speaker button replays the word. Big arrows and swiping both change words.
+- [ ] Letter link shows "F – fan" (or the first letter in the active script). It can be turned
+      off in Settings.
+- [ ] My favourites follows the chosen interest. "Add the next related word" adds words one at a
+      time.
+- [ ] A photo added for a word replaces the drawing (when "Use my photos" is on).
+
+## Choices
+
+- [ ] Two big pictures. The question is spoken ("Water or juice?").
+- [ ] Either picture gives "I want …" plus a small reward (fan/wheel/washer per interest).
+- [ ] With no tap for 5 s, the question is asked once more and both pictures glow softly. It never
+      repeats again.
+- [ ] Parent mode: "He said it!" gives a bigger reward and "He tried!" a small one. Both appear in
+      the Activity log.
+- [ ] Choice photos (his real cup) show for that pair.
+
+## Sentences
+
+- [ ] Listen: cards in the active language's order. The slow button speaks slowly, then at normal
+      speed.
+- [ ] Make a sentence: every path ends in a real sentence, which is read slowly then normally.
+- [ ] Put in order: starts with only one card offered. Tapping a card that is not next only says
+      the word. The level goes up slowly after successes and back down quietly.
+- [ ] Changing the level in Settings changes the sentence length.
+- [ ] A parent-made sentence (with voice and photo) appears only in the language it was made in.
+
+## Audio
+
+- [ ] Your recording plays before the device voice.
+- [ ] A language with no device voice shows the word highlighted (no silence without telling). The
+      item then appears in Parent area → Audio & language check → Shown without sound.
+- [ ] Missing voices are listed per language.
+- [ ] Volume, mute and speaking speed work.
+- [ ] Home-word audio: English screen, your Gujarati/Hindi recording plays for single words.
+
+## Session
+
+- [ ] With a 5-minute session, after time is up the current item finishes. Then "All done" shows
+      a fan slowly winding down, with no back button.
+- [ ] "Back to child screens" in the parent area starts a new session.
+
+## Motion
+
+- [ ] Settings → Reduce motion stops all animation (rewards still appear and chime).
+- [ ] The device's "Remove animations" / "Reduce motion" setting is respected.
+
+## Languages (repeat for each: hi, gu, mr, ta, bn, or)
+
+- [ ] Every child-screen label is in that language only (no mixing), except items listed as
+      missing.
+- [ ] A native speaker has checked the items under "Needs a native speaker's check".
+
+## Parent area
+
+- [ ] Keyboard only: every control can be reached with Tab and used with Enter/Space.
+- [ ] Recording asks for microphone permission only when Record is pressed. Photos ask for the
+      camera only when Add photo is pressed.
+- [ ] Storage page shows usage. A warning appears when space is low.
+- [ ] "For parents" says plainly that Chakra is not a medical tool and recommends professional
+      assessment.
+- [ ] Delete all data asks for confirmation and removes photos, recordings and the log.
+
+## Performance (throttled low-end phone)
+
+- [ ] First open under ~3 s on a 4G connection. Activities open instantly once loaded.
+- [ ] Animations stay smooth (no stutter) on a low-RAM phone.

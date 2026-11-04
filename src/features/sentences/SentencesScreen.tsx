@@ -1,0 +1,448 @@
+/**
+ * Sentences: from 2 words to 5.
+ *  - Listen: see and hear stored sentences (slowly, then at normal speed)
+ *  - Make a sentence: pick a card for each slot; always ends in a real sentence
+ *  - Put in order: errorless ordering game with ghost hints
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { navigate, parts, useRoute } from '../../app/router';
+import { speak, speakSequence } from '../../audio/engine';
+import { ChildShell } from '../../components/ChildShell';
+import { AgainIcon, NextIcon, PrevIcon, SlowIcon, SpeakerIcon } from '../../components/icons';
+import { levelOf, type Card, type ResolvedSentence } from '../../content';
+import type { Lang } from '../../content/types';
+import { useLang, useUi } from '../../i18n';
+import { tileDrawings } from '../../illustrations/tiles';
+import { rulesFor, startLadder, stepLadder, type LadderState } from '../../learning/difficulty';
+import { usePrompt } from '../../learning/prompt';
+import { shuffle, shuffleNotInOrder } from '../../learning/shuffle';
+import { getMeta, setMeta } from '../../db/db';
+import { logEvent } from '../../state/log';
+import { allSentences, photoFor, sentenceFor, useLibrary, wordLabel } from '../../state/library';
+import { checkpoint } from '../../state/session';
+import { getProfileId, useSettings } from '../../state/settings';
+import { giveReward } from '../../themes/reward';
+import { SentenceCard } from './SentenceCard';
+import {
+  completed,
+  FIX_MAX_LEVEL,
+  ghostClass,
+  matching,
+  nextOptions,
+  tapResult,
+  visibleTray,
+} from './sentenceLogic';
+
+function usePool(): ResolvedSentence[] {
+  const lang = useLang();
+  const level = useSettings((s) => s.settings.sentenceLevel);
+  const version = useLibrary((s) => s.version);
+  return useMemo(
+    () =>
+      allSentences()
+        .filter((s) => !s.madeIn || s.madeIn === lang)
+        .map((s) => sentenceFor(s, lang))
+        .filter((s) => levelOf(s.cards) === level),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang, level, version],
+  );
+}
+
+/** Speak a card: use the word's recording when the card says exactly the word. */
+function sayCard(card: Card, lang: Lang, sentenceId: string, i: number) {
+  const label = wordLabel(card.picture, lang);
+  const key = label.text === card.text ? `word:${card.picture}` : `card:${sentenceId}:${i}`;
+  return speak({ key, text: card.text, lang });
+}
+
+/** Slowly first, then at normal speed. */
+function saySentence(s: ResolvedSentence) {
+  return speakSequence([
+    { key: `sentence:${s.id}`, text: s.text, lang: s.lang, rate: 0.7 },
+    { key: `sentence:${s.id}`, text: s.text, lang: s.lang, rate: 1 },
+  ]);
+}
+
+export default function SentencesScreen() {
+  const [, mode] = parts(useRoute());
+  if (mode === 'listen') return <ListenMode />;
+  if (mode === 'build') return <BuildMode />;
+  if (mode === 'fix') return <FixMode />;
+  return <Menu />;
+}
+
+function Menu() {
+  const ui = useUi();
+  const items = [
+    { id: 'listen', label: ui.listenSentences, draw: tileDrawings.words },
+    { id: 'build', label: ui.makeSentence, draw: tileDrawings.sentences },
+    { id: 'fix', label: ui.fixOrder, draw: tileDrawings.choices },
+  ];
+  return (
+    <ChildShell title={ui.tiles.sentences} back="/">
+      <nav className="menu-list" aria-label={ui.tiles.sentences}>
+        {items.map((it) => (
+          <button
+            key={it.id}
+            type="button"
+            className="tile"
+            data-testid={`sent-${it.id}`}
+            onClick={() => {
+              if (!checkpoint()) navigate(`/sentences/${it.id}`);
+            }}
+          >
+            <span className="tile-pic" aria-hidden="true">
+              <svg viewBox="0 0 100 100" className="ill">
+                {it.draw()}
+              </svg>
+            </span>
+            <span className="tile-label">{it.label}</span>
+          </button>
+        ))}
+      </nav>
+    </ChildShell>
+  );
+}
+
+// ── Listen ────────────────────────────────────────────────────────────────
+let listenIndex = 0;
+
+function ListenMode() {
+  const ui = useUi();
+  const lang = useLang();
+  const pool = usePool();
+  const [i, setI] = useState(() => (pool.length ? listenIndex % pool.length : 0));
+  const s = pool[i];
+  const go = (d: number) => {
+    if (checkpoint()) return;
+    const n = (i + d + pool.length) % pool.length;
+    listenIndex = n;
+    setI(n);
+  };
+  if (!s)
+    return (
+      <ChildShell title={ui.listenSentences} back="/sentences">
+        {null}
+      </ChildShell>
+    );
+  return (
+    <ChildShell title={ui.listenSentences} back="/sentences">
+      <div className="viewer">
+        {photoFor(`sentence:${s.id}`) && (
+          <img
+            className="sentence-photo"
+            src={photoFor(`sentence:${s.id}`)}
+            alt=""
+            draggable={false}
+          />
+        )}
+        <div
+          className="strip listen"
+          role="button"
+          tabIndex={0}
+          onClick={() => void saySentence(s)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') void saySentence(s);
+          }}
+          data-testid="strip"
+        >
+          {s.cards.map((c, k) => (
+            <SentenceCard key={k} card={c} lang={s.lang} />
+          ))}
+        </div>
+        <p className="word-label" lang={s.lang}>
+          {s.text}
+        </p>
+        <div className="under-row">
+          <button
+            type="button"
+            className="round-btn"
+            aria-label={ui.previous}
+            onClick={() => go(-1)}
+            disabled={pool.length < 2}
+          >
+            <PrevIcon />
+          </button>
+          <button
+            type="button"
+            className="round-btn big accent"
+            aria-label={ui.slowly}
+            onClick={() => {
+              void saySentence(s);
+              logEvent('sentences', 'listened', s.id);
+            }}
+          >
+            <SlowIcon />
+          </button>
+          <button
+            type="button"
+            className="round-btn"
+            aria-label={ui.listen}
+            onClick={() => void speak({ key: `sentence:${s.id}`, text: s.text, lang })}
+          >
+            <SpeakerIcon />
+          </button>
+          <button
+            type="button"
+            className="round-btn"
+            aria-label={ui.next}
+            onClick={() => go(1)}
+            disabled={pool.length < 2}
+          >
+            <NextIcon />
+          </button>
+        </div>
+      </div>
+    </ChildShell>
+  );
+}
+
+// ── Make a sentence ───────────────────────────────────────────────────────
+function BuildMode() {
+  const ui = useUi();
+  const pool = usePool();
+  const [picked, setPicked] = useState<Card[]>([]);
+  const done = completed(pool, picked);
+  const options = useMemo(
+    () => (done ? [] : shuffle(nextOptions(pool, picked))),
+    [pool, picked, done],
+  );
+  const remaining = matching(pool, picked);
+  const slots = done
+    ? picked.length
+    : Math.max(picked.length + 1, Math.min(...remaining.map((r) => r.cards.length)));
+  const lang = pool[0]?.lang ?? 'en';
+
+  useEffect(() => {
+    if (!done) return;
+    void saySentence(done);
+    giveReward('small');
+    logEvent('sentences', 'built', done.id);
+  }, [done]);
+
+  const pick = (c: Card) => {
+    void sayCard(c, lang, 'build', picked.length);
+    setPicked((p) => [...p, c]);
+  };
+
+  const again = () => {
+    if (checkpoint()) return;
+    setPicked([]);
+  };
+
+  return (
+    <ChildShell title={ui.makeSentence} back="/sentences">
+      <div
+        className="strip"
+        data-testid="build-strip"
+        onClick={() => done && void saySentence(done)}
+      >
+        {Array.from({ length: slots }, (_, k) =>
+          picked[k] ? (
+            <SentenceCard key={k} card={picked[k]!} lang={lang} className="placed" />
+          ) : (
+            <SentenceCard
+              key={k}
+              card={{ picture: '', text: '' }}
+              lang={lang}
+              className="slot ghost-none"
+              hideText
+            />
+          ),
+        )}
+      </div>
+      {done && (
+        <p className="word-label" lang={done.lang}>
+          {done.text}
+        </p>
+      )}
+      <div className="tray" data-testid="build-tray">
+        {options.map((c, k) => (
+          <SentenceCard
+            key={`${c.picture}-${k}`}
+            card={c}
+            lang={lang}
+            onClick={() => pick(c)}
+            testId={`opt-${c.picture}`}
+          />
+        ))}
+      </div>
+      <div className="under-row">
+        {done && (
+          <button
+            type="button"
+            className="round-btn accent"
+            aria-label={ui.slowly}
+            onClick={() => void saySentence(done)}
+          >
+            <SlowIcon />
+          </button>
+        )}
+        {picked.length > 0 && (
+          <button
+            type="button"
+            className="round-btn"
+            aria-label={ui.again}
+            onClick={again}
+            data-testid="again"
+          >
+            <AgainIcon />
+          </button>
+        )}
+      </div>
+    </ChildShell>
+  );
+}
+
+// ── Put in order (errorless) ──────────────────────────────────────────────
+const LADDER_KEY = () => `ladder:fix:${getProfileId()}`;
+let fixIndex = 0;
+
+function FixMode() {
+  const ui = useUi();
+  const pool = usePool();
+  const speed = useSettings((s) => s.settings.difficulty);
+  const wait = useSettings((s) => s.settings.promptWaitSeconds);
+  const [ladder, setLadder] = useState<LadderState>(startLadder());
+  const [order] = useState(() => shuffle(pool.map((_, k) => k)));
+  const [round, setRound] = useState(() => fixIndex);
+  const s = pool[order[round % Math.max(1, order.length)] ?? 0];
+  const [placed, setPlaced] = useState(0);
+  const [hintOn, setHintOn] = useState(false);
+  const prompted = useRef(false);
+
+  useEffect(() => {
+    void getMeta<LadderState>(LADDER_KEY()).then((l) => l && setLadder(l));
+  }, []);
+
+  const tray = useMemo(() => {
+    if (!s) return [];
+    const items = s.cards.map((card, target) => ({ item: card, target }));
+    return shuffleNotInOrder(items);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s?.id, round]);
+
+  // New sentence: model it once, gently.
+  useEffect(() => {
+    setPlaced(0);
+    setHintOn(false);
+    prompted.current = false;
+    if (!s) return;
+    const t = setTimeout(
+      () => void speak({ key: `sentence:${s.id}`, text: s.text, lang: s.lang }),
+      400,
+    );
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s?.id, round]);
+
+  const finished = !!s && placed >= s.cards.length;
+  const prompt = usePrompt(wait, `${s?.id}-${round}-${placed}`, !!s && !finished, () => {
+    if (!s) return;
+    prompted.current = true;
+    setHintOn(true);
+    void sayCard(s.cards[placed]!, s.lang, s.id, placed);
+  });
+
+  useEffect(() => {
+    if (!finished || !s) return;
+    void saySentence(s);
+    giveReward('small');
+    const outcome = prompted.current ? 'prompted' : 'independent';
+    logEvent('sentences', outcome === 'independent' ? 'ordered-own' : 'ordered-prompted', s.id);
+    setLadder((l) => {
+      const next = stepLadder(l, outcome, rulesFor(speed, FIX_MAX_LEVEL));
+      void setMeta(LADDER_KEY(), next);
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
+
+  if (!s)
+    return (
+      <ChildShell title={ui.fixOrder} back="/sentences">
+        {null}
+      </ChildShell>
+    );
+
+  const tap = (card: Card, target: number) => {
+    prompt.touch();
+    void sayCard(card, s.lang, s.id, target);
+    if (tapResult(target, placed) === 'place') {
+      setPlaced((p) => p + 1);
+      setHintOn(false);
+    }
+    // Otherwise the card is only named – nothing is ever marked wrong.
+  };
+
+  const next = () => {
+    if (checkpoint()) return;
+    fixIndex = round + 1;
+    setRound((r) => r + 1);
+  };
+
+  const ghost = ghostClass(ladder.level);
+  return (
+    <ChildShell title={ui.fixOrder} back="/sentences">
+      <div
+        className="strip"
+        data-testid="fix-strip"
+        onClick={() => finished && void saySentence(s)}
+      >
+        {s.cards.map((c, k) =>
+          k < placed ? (
+            <SentenceCard key={k} card={c} lang={s.lang} className="placed" />
+          ) : (
+            <SentenceCard
+              key={k}
+              card={c}
+              lang={s.lang}
+              className={`slot ${ghost}${hintOn && k === placed ? ' hint' : ''}`}
+              hideText
+            />
+          ),
+        )}
+      </div>
+      {finished && (
+        <p className="word-label" lang={s.lang}>
+          {s.text}
+        </p>
+      )}
+      <div className="tray" data-testid="fix-tray">
+        {visibleTray(tray, placed, ladder.level).map(({ item, target }) => (
+          <SentenceCard
+            key={target}
+            card={item}
+            lang={s.lang}
+            className={`${target < placed ? 'used' : ''}${hintOn && target === placed ? ' hint' : ''}`}
+            onClick={target < placed ? undefined : () => tap(item, target)}
+            testId={`tray-${target}`}
+          />
+        ))}
+      </div>
+      <div className="under-row">
+        {finished && (
+          <>
+            <button
+              type="button"
+              className="round-btn"
+              aria-label={ui.slowly}
+              onClick={() => void saySentence(s)}
+            >
+              <SlowIcon />
+            </button>
+            <button
+              type="button"
+              className="round-btn accent"
+              aria-label={ui.next}
+              onClick={next}
+              data-testid="next"
+            >
+              <NextIcon />
+            </button>
+          </>
+        )}
+      </div>
+    </ChildShell>
+  );
+}
