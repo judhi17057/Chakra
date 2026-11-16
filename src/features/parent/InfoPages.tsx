@@ -92,6 +92,12 @@ export function ForParentsPage() {
             across, the washing machine runs a cycle. No points, streaks or anything to lose.
           </li>
           <li>
+            <strong>The Talker</strong> is his picture voice. Every word keeps one fixed place; a
+            bigger grid only reveals more. It never corrects or re-orders what he says, his own
+            phrases are kept exactly as he says them, and the session timer never closes it. Using
+            pictures to talk supports speech – it does not replace it.
+          </li>
+          <li>
             <strong>The parent area</strong> is opened by holding the top-right corner for 3 seconds
             and answering a sum.
           </li>

@@ -14,6 +14,7 @@ import { ChoicesPage } from './ChoicesPage';
 import { ForParentsPage, PrivacyPage } from './InfoPages';
 import { SentencesPage } from './SentencesPage';
 import { SettingsPage } from './SettingsPage';
+import { TalkerPage } from './TalkerPage';
 import { TAGLINE } from './strings';
 import { WordsPage } from './WordsPage';
 
@@ -25,6 +26,7 @@ const PAGES: { id: string; title: string; desc: string }[] = [
     title: 'Words, photos & voice',
     desc: 'Record your voice, add real photos, rename family words',
   },
+  { id: 'talker', title: 'Talker', desc: 'Board size, his own phrases, quick buttons, modelling' },
   { id: 'choices', title: 'Choices', desc: 'Set up pairs with his real things' },
   { id: 'sentences', title: 'Sentences', desc: 'Level, your own sentences and recordings' },
   {
@@ -55,6 +57,9 @@ export default function ParentArea() {
       break;
     case 'words':
       body = <WordsPage />;
+      break;
+    case 'talker':
+      body = <TalkerPage />;
       break;
     case 'choices':
       body = <ChoicesPage />;
@@ -175,8 +180,8 @@ const QUICK_STEPS: { id: string; title: string; body: string; go: string }[] = [
   {
     id: 'phrases',
     title: 'Add his phrases',
-    body: 'Write down the phrases he says (like “go running”) and what they mean to him. In this version, add them as your own sentences; the Talker’s “My Phrases” board comes in the next update.',
-    go: '/parent/sentences',
+    body: 'Open Talker → My Phrases. Write the phrases he says exactly as he says them (like “go running”), what each one means to him, and record them in your voice.',
+    go: '/parent/talker',
   },
   {
     id: 'tiles',
@@ -233,6 +238,10 @@ const EVENT_TEXT: Record<string, string> = {
   'ordered-own': 'put in order on his own',
   'ordered-prompted': 'put in order with a little help',
   listened: 'listened to',
+  tapped: 'tapped (Talker)',
+  modelled: 'parent modelled (Talker)',
+  spoke: 'said the message',
+  quick: 'used the quick button',
 };
 
 function LogPage() {
@@ -264,7 +273,12 @@ function LogPage() {
               <td>{r.activity}</td>
               <td>
                 {EVENT_TEXT[r.event] ?? r.event}{' '}
-                {r.itemId ? (getWord(r.itemId)?.text.en ?? r.itemId) : ''}
+                {/* Talker phrases and messages carry their words in `detail`. */}
+                {r.activity === 'talker' && r.detail
+                  ? `“${r.detail}”`
+                  : r.itemId
+                    ? (getWord(r.itemId)?.text.en ?? r.itemId)
+                    : ''}
               </td>
             </tr>
           ))}

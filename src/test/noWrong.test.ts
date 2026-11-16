@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { sentences, ui, words } from '../content';
+import { quickPhrases, sentences, ui, words } from '../content';
 
 const FORBIDDEN = [
   /\bwrong\b/i,
@@ -28,6 +28,7 @@ const CHILD_DIRS = [
   'src/features/words',
   'src/features/choices',
   'src/features/sentences',
+  'src/features/talker',
   'src/features/done',
   'src/components',
   'src/themes',
@@ -58,7 +59,12 @@ describe('no "wrong" anywhere a child can see', () => {
   });
 
   it('child-screen text, words and sentences in every language have no failure words', () => {
-    const all = JSON.stringify([ui, words.map((w) => w.text), sentences.map((s) => s.cards)]);
+    const all = JSON.stringify([
+      ui,
+      words.map((w) => w.text),
+      sentences.map((s) => s.cards),
+      quickPhrases.map((q) => q.text),
+    ]);
     for (const re of FORBIDDEN) expect(re.test(all), String(re)).toBe(false);
   });
 

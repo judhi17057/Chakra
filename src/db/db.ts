@@ -35,7 +35,7 @@ export interface LinkRecord {
   mediaId: string;
 }
 
-export type CustomType = 'word' | 'sentence' | 'choice';
+export type CustomType = 'word' | 'sentence' | 'choice' | 'phrase';
 
 export interface CustomItem<T = unknown> {
   id: string;

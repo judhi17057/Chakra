@@ -10,6 +10,7 @@ import { NextIcon, PrevIcon, SpeakerIcon } from '../../components/icons';
 import { Picture } from '../../components/Picture';
 import { useSwipe } from '../../components/useSwipe';
 import { favouriteIds } from '../../content';
+import { CATEGORY_PICTURE } from '../../content/pictures';
 import type { CategoryId, Word } from '../../content/types';
 import { useLang, useUi } from '../../i18n';
 import { letterLink } from '../../learning/letters';
@@ -18,21 +19,6 @@ import { allWords, getWord, useLibrary, wordLabel } from '../../state/library';
 import { checkpoint } from '../../state/session';
 import { useSettings } from '../../state/settings';
 import { interestTheme } from '../../themes/interests';
-
-/** Picture shown on each category tile. */
-const CATEGORY_PICTURE: Record<Exclude<CategoryId, 'favourites'>, string> = {
-  food: 'food',
-  home: 'home',
-  toys: 'ball',
-  body: 'hands',
-  people: 'mummy',
-  animals: 'cow',
-  vehicles: 'bus',
-  places: 'park',
-  actions: 'run',
-  describe: 'big',
-  feelings: 'happy',
-};
 
 export function wordsFor(cat: CategoryId): Word[] {
   const s = useSettings.getState().settings;

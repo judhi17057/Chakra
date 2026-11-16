@@ -129,7 +129,7 @@ Choices made while building Chakra, and why. Newest phase at the bottom.
   in CI.
 - **Build target is Chrome 87** (late 2020), to cover older Android phones.
 - **Bundle:** activities and the parent area are lazy chunks, and drawings load with the first
-  activity, then are prefetched when idle. First load is about 99 KB of gzipped JS, of which React
+  activity, then are prefetched when idle. First load is about 102 KB of gzipped JS, of which React
   is about 58 KB. Everything is precached by the service worker (about 0.9 MB including fonts).
 - **Lighthouse 13 removed the PWA category.** Installability is verified with Chrome's own
   installability check (no errors) and a Playwright test that reloads the app in airplane mode.
@@ -137,3 +137,61 @@ Choices made while building Chakra, and why. Newest phase at the bottom.
   the throttled mobile profile.
 - **`content.ts` is excluded from Prettier** to keep its one-word-per-line table layout easy for
   non-programmers to edit.
+
+## Phase 2 – Talker (picture communication board)
+
+### Fixed places
+
+- **One master board, 6 rows × 8 columns.** Each of the 40 core words has a hand-picked cell in
+  `coreBoard` (content file). The grid size the parent picks reveals the top-left corner of that
+  board. Growing the grid reveals more cells; no word ever changes row or column. Unit tests check
+  this for every pair of sizes from 3 × 3 to 6 × 8.
+- **The most useful words are nearest the top-left**, so a 3 × 3 grid shows I, want, more, help,
+  go, stop, yes, no, all done.
+- **Button size versus button place.** With the default setting, a bigger grid makes buttons
+  smaller, so their place on the screen shifts even though their row and column do not. For
+  families who want strict motor-planning stability there is an optional **final size**: the board
+  is drawn at that size from day one and unrevealed cells are left empty, so buttons keep the same
+  size and screen position as more are revealed. An end-to-end test compares pixel positions
+  before and after revealing.
+- **Folder, favourites and phrase pages use a fixed fill order:** the 3 × 3 corner first in reading
+  order, then each bigger square's new column and row. Item n is always in the same cell, and the
+  first 9 items are what a 3 × 3 grid shows.
+- **No paging or scrolling inside the board.** Words beyond the revealed cells stay hidden until
+  the grid grows. Paging would make a word change place when the grid later grew.
+- **Phrases keep the cell of their own slot number**, so filling in phrase 3 later never moves
+  phrase 5. Empty slots are not shown to the child (no dead buttons).
+
+### Layout
+
+- **Tabs and quick buttons are outside the grid**, always in the same place: 4 tabs (main words,
+  favourites, more words, my phrases) and 5 quick buttons. On wide screens they share one row; on
+  phones they are two rows. The top bar holds back, undo and clear, with the hidden parent corner
+  still top-right.
+- **Phones:** 4 × 4 gives buttons of about 90 px on a typical phone. On very small phones
+  (360 × 640) the quick buttons are 66 px wide and 4 × 4 rows are about 69 px tall. The parent
+  page measures the real screen and warns below 72 px. Larger boards are meant for tablets.
+
+### Behaviour
+
+- **The message is never changed.** The strip says the words in the order he tapped them, in any
+  language, with no grammar fixing.
+- **Speaking the strip:** if any word has a parent recording, the words are played one by one
+  (recordings first). Otherwise the whole message goes to the device voice as one sentence.
+- **Quick buttons always speak at once**, even in no-speech mode, because they are urgent
+  ("I need a break", "Too loud"). They show a short banner over the strip and do not disturb the
+  message he is building.
+- **Auto-return to the main words** after choosing a word from a folder or favourites (on by
+  default) keeps sentence building quick. It can be turned off. The phrases page stays open.
+- **The Talker is exempt from the session timer.** The home tile opens it even after "All done",
+  and the "All done" screen itself shows a Talk button. Communication is never taken away.
+- **Parent model mode** logs taps as `modelled`, so later charts of "his most-used words" are not
+  inflated by the parent's taps.
+- **His phrases are not tied to a language.** They show in every language setting, and their
+  recordings are stored once (language `*`). The device voice often mispronounces such phrases, so
+  the parent page flags unrecorded ones.
+- **"Don't want"** was added as a core word so he can refuse something. "Stop", "wait" and "turn"
+  needed different words from each other in several languages; uncertain ones are flagged.
+- **Switch scanning** is row-then-button, at a parent-set pace (0.8–4 s). The highlight is a steady
+  outline that steps along; it never flashes. After two rounds with no choice it steps back out,
+  so nobody gets trapped. The back button and the parent corner still work by touch.

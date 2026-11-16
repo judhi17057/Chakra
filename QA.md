@@ -67,6 +67,31 @@ matter here.
 - [ ] Changing the level in Settings changes the sentence length.
 - [ ] A parent-made sentence (with voice and photo) appears only in the language it was made in.
 
+## Talker
+
+- [ ] Tapping pictures adds them to the strip; tapping the strip says the whole message.
+- [ ] Undo removes one word; Clear empties the strip.
+- [ ] **A parent can build a 4-word message ("I want more fan") in under 10 seconds.**
+- [ ] **Buttons are in the same places after closing and reopening the app.**
+- [ ] Changing the grid from 3 × 3 to 4 × 4 to 5 × 5 only adds buttons; none changes row or
+      column. With a "final size" set, buttons do not change size or screen position either.
+- [ ] Word colours match the colour key (people yellow, actions green, describing blue, things
+      orange, places purple, social pink).
+- [ ] Every folder button has a picture; folder words appear; the board returns to main words
+      after a choice (unless that setting is off).
+- [ ] Quick buttons speak with one tap, show a banner, and do not change the strip.
+- [ ] A phrase saved in Parent area → Talker appears on My phrases exactly as typed, with its
+      meaning under it on the strip. Empty phrase places are not shown.
+- [ ] No-speech mode: taps are silent; the strip tap speaks. Quick buttons still speak.
+- [ ] Parent model mode: the empty strip shows "Model, don't demand"; taps are logged as the
+      parent's.
+- [ ] "Buttons without sound" in the parent Talker page lists anything that cannot speak.
+- [ ] After "All done", the Talk button still opens the Talker.
+- [ ] Switch scanning: rows then buttons are highlighted steadily (no flashing); Space/Enter or a
+      tap chooses; the back button and parent corner still work by touch.
+- [ ] On the real device, the parent page does not warn about buttons under 72 px for the chosen
+      grid.
+
 ## Audio
 
 - [ ] Your recording plays before the device voice.

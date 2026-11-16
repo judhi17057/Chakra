@@ -19,8 +19,8 @@ are no ads, no accounts and no tracking, and all data stays on the device.
 | Phase | What                                                               | State   |
 | ----- | ------------------------------------------------------------------ | ------- |
 | 1     | Foundation, Words, Choices, Sentences                              | ✅ done |
-| 2     | Talker (picture communication board / AAC)                         | next    |
-| 3     | Play (mini-games) + Trace (pre-writing)                            | planned |
+| 2     | Talker (picture communication board / AAC)                         | ✅ done |
+| 3     | Play (mini-games) + Trace (pre-writing)                            | next    |
 | 4     | My Day (schedule, First/Then, timer, tokens, stories, calm corner) | planned |
 | 5     | My Things + video modeling + mirror                                | planned |
 | 6     | Progress dashboard, therapist summary, backup, profiles            | planned |
@@ -89,19 +89,46 @@ top-right corner for 3 seconds**, then answer a simple sum.
 
 Most changes are made **inside the app** (parent area) and are saved on the device:
 
-| I want to…                                      | Where                                                                            |
-| ----------------------------------------------- | -------------------------------------------------------------------------------- |
-| Record my voice for a word                      | Parent area → Words, photos & voice → **Record**                                 |
-| Use a photo of his real fan / cup               | Parent area → Words, photos & voice → **Add photo** (or per pair in **Choices**) |
-| Rename "Dadi" to "Ba"                           | Parent area → Words → Show: _Family words_ → **Rename**                          |
-| Add a new word                                  | Parent area → Words → **Add a new word**                                         |
-| Add a sentence or his own phrase ("go running") | Parent area → Sentences → **Make your own sentence**                             |
-| Add a choice pair                               | Parent area → Choices → **Add a pair**                                           |
-| Change his favourite / broaden it               | Parent area → Settings → **His favourite**                                       |
+| I want to…                                              | Where                                                                            |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Record my voice for a word                              | Parent area → Words, photos & voice → **Record**                                 |
+| Use a photo of his real fan / cup                       | Parent area → Words, photos & voice → **Add photo** (or per pair in **Choices**) |
+| Rename "Dadi" to "Ba"                                   | Parent area → Words → Show: _Family words_ → **Rename**                          |
+| Add a new word                                          | Parent area → Words → **Add a new word**                                         |
+| Add one of his own phrases ("go running") to the Talker | Parent area → Talker → **My Phrases**                                            |
+| Add a sentence                                          | Parent area → Sentences → **Make your own sentence**                             |
+| Add a choice pair                                       | Parent area → Choices → **Add a pair**                                           |
+| Change his favourite / broaden it                       | Parent area → Settings → **His favourite**                                       |
 
 Recordings always play first, before the device's own voice.
 
 Video clips for video modeling come in Phase 5.
+
+## The Talker (his picture voice)
+
+The Talker is a picture communication board. He taps pictures to put words on the strip at the
+top, and taps the strip to say the whole message. Using pictures to talk supports speech; it does
+not replace it.
+
+- **Every word keeps one place, forever.** The 40 core words sit on a fixed 6 × 8 board. The grid
+  size you choose (3 × 3 up to 6 × 8) only decides how much of that board is revealed. A bigger
+  grid reveals more places and never moves a button, so his fingers can remember where words are.
+- **Four tabs:** main words, his favourites, more words (folders: food, toys, people, places,
+  feelings and more) and **My phrases**.
+- **My phrases** holds his own whole phrases, written exactly as he says them ("go running",
+  "pani darkar"), with what each one means to him shown underneath for the listener. Nothing he
+  says is corrected, re-ordered or blocked.
+- **Quick buttons** ("I need a break", "Too loud", "Help me", "All done", "More") are always on the
+  board and speak with one tap.
+- **Parent model mode** is for when you tap the board yourself to show him how it works: "Model,
+  don't demand". Your taps are logged as yours, not his.
+- **No-speech mode** keeps the board quiet until the strip is tapped.
+- **Switch scanning** (optional) highlights rows, then buttons, in turn, so one tap or a Bluetooth
+  switch can choose.
+- The session timer never closes the Talker. His voice is not a reward.
+
+Set it up in Parent area → **Talker**. On small phones, 4 × 4 is a comfortable size; the page warns
+you when buttons would be smaller than 72 px on your screen. A tablet suits the bigger boards.
 
 ### Editing the built-in content (for helpers comfortable with a text editor)
 
@@ -168,10 +195,10 @@ src/content/      content.ts (the one editable content file), types, helpers
 src/audio/        speech fallback, text-to-speech, synthesised sound effects, recorder
 src/db/           IndexedDB (idb) storage, storage estimate
 src/state/        Zustand stores: settings, library (built-in + parent content), session, log
-src/illustrations original SVG drawings in code (~160 pictures)
+src/illustrations original SVG drawings in code (~180 pictures)
 src/themes/       interest engine and rewards
 src/learning/     errorless difficulty ladder, gentle prompt timer, letter link
-src/features/     home, words, choices, sentences, done, parent (each lazy-loaded)
+src/features/     home, talker, words, choices, sentences, done, parent (each lazy-loaded)
 tests/e2e/        Playwright smoke tests
 ```
 

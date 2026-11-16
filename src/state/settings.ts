@@ -46,10 +46,30 @@ export interface Settings {
   choicesParentMode: boolean;
   /** Parent quick-start steps ticked off. */
   quickStart: string[];
+
+  // ── Talker ──
+  /** Buttons showing now: rows (3–6) and columns (3–8) of the fixed board. */
+  talkerRows: number;
+  talkerCols: number;
+  /**
+   * Optional final board size. When bigger than what is showing, buttons are drawn at their
+   * final size and place from day one, and hidden places stay empty (0 = same as showing).
+   */
+  talkerFinalRows: number;
+  talkerFinalCols: number;
+  /** false = "no-speech mode": the board only speaks when the strip is tapped. */
+  talkerSpeakOnTap: boolean;
+  /** Parent is modelling: taps are logged as the parent's, with a "Model, don't demand" tip. */
+  talkerModelMode: boolean;
+  /** Go back to the main words after choosing a word from a folder. */
+  talkerAutoHome: boolean;
+  /** Switch-access scanning: buttons are highlighted in turn; one tap or switch selects. */
+  talkerScan: boolean;
+  talkerScanSeconds: number;
 }
 
 /** Activities built so far. Others appear in settings as "coming in a later update". */
-export const AVAILABLE_TILES: TileId[] = ['words', 'choices', 'sentences'];
+export const AVAILABLE_TILES: TileId[] = ['talk', 'words', 'choices', 'sentences'];
 export const ALL_TILES: TileId[] = [
   'talk',
   'words',
@@ -89,7 +109,7 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: 'gentle',
   interest: 'fan',
   interestExpansion: 0,
-  homeTiles: ['words', 'choices', 'sentences'],
+  homeTiles: ['talk', 'words', 'choices', 'sentences'],
   wordCategories: [
     'favourites',
     'food',
@@ -106,6 +126,15 @@ export const DEFAULT_SETTINGS: Settings = {
   sentenceLevel: 2,
   choicesParentMode: false,
   quickStart: [],
+  talkerRows: 4,
+  talkerCols: 4,
+  talkerFinalRows: 0,
+  talkerFinalCols: 0,
+  talkerSpeakOnTap: true,
+  talkerModelMode: false,
+  talkerAutoHome: true,
+  talkerScan: false,
+  talkerScanSeconds: 1.5,
 };
 
 const PROFILE_KEY = 'chakra.activeProfile';

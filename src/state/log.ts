@@ -3,7 +3,19 @@ import { addLog } from '../db/db';
 import { getProfileId } from './settings';
 
 export type LogEvent =
-  'viewed' | 'chose' | 'said' | 'tried' | 'built' | 'ordered-own' | 'ordered-prompted' | 'listened';
+  | 'viewed'
+  | 'chose'
+  | 'said'
+  | 'tried'
+  | 'built'
+  | 'ordered-own'
+  | 'ordered-prompted'
+  | 'listened'
+  // Talker
+  | 'tapped'
+  | 'modelled'
+  | 'spoke'
+  | 'quick';
 
 export function logEvent(
   activity: string,

@@ -25,10 +25,13 @@
  * ============================================================================= */
 
 import type {
+  CategoryId,
   ChoicePair,
   Interest,
   Language,
   Lang,
+  PhraseStarter,
+  QuickPhrase,
   Sentence,
   UiStrings,
   Word,
@@ -340,7 +343,7 @@ export const words: Word[] = [
   { id: 'give', category: 'actions', type: 'action',
     text: { en: 'give', hi: 'दो', gu: 'આપ', mr: 'दे', ta: 'கொடு', bn: 'দাও', or: 'ଦିଅ' } },
   { id: 'stop', category: 'actions', type: 'action', review: ['or'],
-    text: { en: 'stop', hi: 'रुको', gu: 'અટક', mr: 'थांब', ta: 'நில்', bn: 'থামো', or: 'ରୁହ' } },
+    text: { en: 'stop', hi: 'रुको', gu: 'અટક', mr: 'थांब', ta: 'நில்', bn: 'থামো', or: 'ଅଟକ' } },
   { id: 'bath', category: 'actions', type: 'action', motion: 'float', sound: 'pop', review: ['or'],
     text: { en: 'bath', hi: 'नहाओ', gu: 'નાહી લે', mr: 'अंघोळ कर', ta: 'குளி', bn: 'চান করো', or: 'ଗାଧୁଅ' } },
   { id: 'help', category: 'actions', type: 'action',
@@ -403,6 +406,39 @@ export const words: Word[] = [
     text: { en: 'hurt', hi: 'दर्द', gu: 'દુખાવો', mr: 'दुखणं', ta: 'வலி', bn: 'ব্যথা', or: 'ଯନ୍ତ୍ରଣା' } },
   { id: 'calm', category: 'feelings', type: 'describe',
     text: { en: 'calm', hi: 'शांत', gu: 'શાંત', mr: 'शांत', ta: 'அமைதி', bn: 'শান্ত', or: 'ଶାନ୍ତ' } },
+
+  // ── Extra core words for the Talker (small, powerful words) ──────────────
+  { id: 'like', category: 'actions', type: 'action',
+    text: { en: 'like', hi: 'पसंद', gu: 'ગમે', mr: 'आवडतं', ta: 'பிடிக்கும்', bn: 'ভালো লাগে', or: 'ଭଲ ଲାଗେ' } },
+  { id: 'turn', category: 'actions', type: 'action', motion: 'spin', review: ['hi', 'gu', 'bn', 'or'],
+    text: { en: 'turn', hi: 'मोड़ो', gu: 'વળ', mr: 'वळ', ta: 'திருப்பு', bn: 'ফেরাও', or: 'ମୋଡ଼' } },
+  { id: 'put', category: 'actions', type: 'action',
+    text: { en: 'put', hi: 'रखो', gu: 'મૂક', mr: 'ठेव', ta: 'வை', bn: 'রাখো', or: 'ରଖ' } },
+  { id: 'wait', category: 'actions', type: 'action', review: ['hi'],
+    text: { en: 'wait', hi: 'ठहरो', gu: 'રાહ જો', mr: 'वाट बघ', ta: 'பொறு', bn: 'দাঁড়াও', or: 'ରୁହ' } },
+  { id: 'mine', category: 'people', type: 'person',
+    text: { en: 'mine', hi: 'मेरा', gu: 'મારું', mr: 'माझं', ta: 'என்னுடையது', bn: 'আমার', or: 'ମୋର' } },
+  { id: 'this', category: 'describe', type: 'describe',
+    text: { en: 'this', hi: 'यह', gu: 'આ', mr: 'हे', ta: 'இது', bn: 'এটা', or: 'ଏଇଟା' } },
+  { id: 'that', category: 'describe', type: 'describe',
+    text: { en: 'that', hi: 'वह', gu: 'પેલું', mr: 'ते', ta: 'அது', bn: 'ওটা', or: 'ସେଇଟା' } },
+  { id: 'here', category: 'places', type: 'place',
+    text: { en: 'here', hi: 'यहाँ', gu: 'અહીં', mr: 'इथे', ta: 'இங்கே', bn: 'এখানে', or: 'ଏଠି' } },
+  { id: 'again', category: 'describe', type: 'describe', motion: 'spin',
+    text: { en: 'again', hi: 'फिर से', gu: 'ફરીથી', mr: 'पुन्हा', ta: 'மறுபடியும்', bn: 'আবার', or: 'ପୁଣି' } },
+  { id: 'up', category: 'describe', type: 'describe',
+    text: { en: 'up', hi: 'ऊपर', gu: 'ઉપર', mr: 'वर', ta: 'மேலே', bn: 'উপরে', or: 'ଉପରେ' } },
+  { id: 'down', category: 'describe', type: 'describe',
+    text: { en: 'down', hi: 'नीचे', gu: 'નીચે', mr: 'खाली', ta: 'கீழே', bn: 'নিচে', or: 'ତଳେ' } },
+  { id: 'in', category: 'describe', type: 'describe',
+    text: { en: 'in', hi: 'अंदर', gu: 'અંદર', mr: 'आत', ta: 'உள்ளே', bn: 'ভিতরে', or: 'ଭିତରେ' } },
+  { id: 'what', category: 'describe', type: 'social',
+    text: { en: 'what', hi: 'क्या', gu: 'શું', mr: 'काय', ta: 'என்ன', bn: 'কী', or: 'କଣ' } },
+  { id: 'where', category: 'describe', type: 'social',
+    text: { en: 'where', hi: 'कहाँ', gu: 'ક્યાં', mr: 'कुठे', ta: 'எங்கே', bn: 'কোথায়', or: 'କେଉଁଠି' } },
+  // "don't want" lets him say no to something – an important word to respect.
+  { id: 'dont-want', category: 'describe', type: 'social', review: ['gu', 'or'],
+    text: { en: 'don\'t want', hi: 'नहीं चाहिए', gu: 'નથી જોઈતું', mr: 'नको', ta: 'வேண்டாம்', bn: 'চাই না', or: 'ଦରକାର ନାହିଁ' } },
 ];
 
 /* -----------------------------------------------------------------------------
@@ -935,6 +971,66 @@ export const interests: Interest[] = [
 ];
 
 /* -----------------------------------------------------------------------------
+ *  TALKER  (picture communication board)
+ *
+ *  coreBoard: 6 rows × 8 columns of core words. EVERY WORD HAS ONE PLACE, FOREVER.
+ *  A small grid (say 3 × 3) shows the top-left corner of this board; choosing a
+ *  bigger grid only REVEALS more places – nothing ever moves. '' is a spare place.
+ *  The most useful words are nearest the top-left so they appear first.
+ *  Do not move words that he already uses: his fingers remember where they are.
+ * --------------------------------------------------------------------------- */
+export const coreBoard: string[][] = [
+  ['me',   'want',  'more',      'like', 'turn',  'big',    'fast', ''],
+  ['help', 'go',    'stop',      'look', 'spin',  'little', 'slow', ''],
+  ['yes',  'no',    'all-done',  'open', 'close', 'on',     'up',   ''],
+  ['you',  'eat',   'drink',     'play', 'give',  'off',    'down', ''],
+  ['mine', 'come',  'put',       'wait', 'again', 'this',   '',     ''],
+  ['what', 'where', 'dont-want', 'here', 'that',  'in',     '',     ''],
+];
+
+/** Folders on the Talker's "more words" tab, in their fixed order. */
+export const talkerFolders: Exclude<CategoryId, 'favourites'>[] = [
+  'food', 'toys', 'people', 'places', 'feelings', 'home', 'animals', 'vehicles', 'body', 'actions', 'describe',
+];
+
+/** Quick buttons: always visible, one tap says the whole phrase. */
+export const quickPhrases: QuickPhrase[] = [
+  { id: 'break', picture: 'break', review: ['ta', 'bn', 'or'],
+    text: { en: 'I need a break', hi: 'मुझे ब्रेक चाहिए', gu: 'મને બ્રેક જોઈએ', mr: 'मला ब्रेक पाहिजे', ta: 'எனக்கு ஓய்வு வேண்டும்', bn: 'আমি একটু বিশ্রাম চাই', or: 'ମୋତେ ଟିକେ ବିଶ୍ରାମ ଦରକାର' } },
+  { id: 'too-loud', picture: 'too-loud', review: ['ta', 'bn', 'or'],
+    text: { en: 'Too loud', hi: 'बहुत तेज़ आवाज़ है', gu: 'બહુ અવાજ છે', mr: 'खूप आवाज आहे', ta: 'ரொம்ப சத்தம்', bn: 'খুব জোরে আওয়াজ', or: 'ବହୁତ ଶବ୍ଦ ହେଉଛି' } },
+  { id: 'help-me', picture: 'help',
+    text: { en: 'Help me', hi: 'मेरी मदद करो', gu: 'મને મદદ કરો', mr: 'मला मदत कर', ta: 'எனக்கு உதவி செய்', bn: 'আমাকে সাহায্য করো', or: 'ମୋତେ ସାହାଯ୍ୟ କର' } },
+  { id: 'all-done', picture: 'all-done',
+    text: { en: 'All done', hi: 'हो गया', gu: 'થઈ ગયું', mr: 'झालं', ta: 'முடிந்தது', bn: 'হয়ে গেছে', or: 'ହୋଇଗଲା' } },
+  { id: 'more', picture: 'more',
+    text: { en: 'More', hi: 'और', gu: 'વધારે', mr: 'अजून', ta: 'இன்னும்', bn: 'আরো', or: 'ଆଉ' } },
+];
+
+/**
+ * My Phrases: 15 empty places for the parent to fill with HIS OWN phrases, exactly as he
+ * says them ("go running", "pani darkar"), plus what each one means to him.
+ * The hints are for parents only. Each place is fixed, so a phrase never moves.
+ */
+export const phraseStarters: PhraseStarter[] = [
+  { slot: 0, picture: 'water', hint: 'What he says when he wants water or a drink (for example “pani darkar”)' },
+  { slot: 1, picture: 'run', hint: 'What he says when he wants to go outside or run (for example “go running”)' },
+  { slot: 2, picture: 'fan', hint: 'What he says when he wants the fan on' },
+  { slot: 3, picture: 'washing-machine', hint: 'What he says when he wants to watch the washing machine' },
+  { slot: 4, picture: 'food', hint: 'What he says when he is hungry' },
+  { slot: 5, picture: 'more', hint: 'What he says when he wants more of something' },
+  { slot: 6, picture: 'all-done', hint: 'What he says when he is finished or wants to stop' },
+  { slot: 7, picture: 'mummy', hint: 'What he says when he wants a cuddle or wants you close' },
+  { slot: 8, picture: 'happy', hint: 'What he says when he is happy or excited' },
+  { slot: 9, picture: 'sad', hint: 'What he says when he is upset or does not like something' },
+  { slot: 10, picture: 'toilet', hint: 'What he says when he needs the toilet' },
+  { slot: 11, picture: 'sleep', hint: 'What he says when he is tired' },
+  { slot: 12, picture: 'play', hint: 'What he says when he wants to play' },
+  { slot: 13, picture: 'help', hint: 'What he says when he needs help' },
+  { slot: 14, picture: 'song', hint: 'A favourite line from a song, rhyme or video that he likes to say' },
+];
+
+/* -----------------------------------------------------------------------------
  *  CHILD-SCREEN TEXT
  *  {a} {b} = the two choices,  {x} = the chosen thing,  {P} = He / She / They
  * --------------------------------------------------------------------------- */
@@ -946,6 +1042,7 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'Back', next: 'Next', previous: 'Before', listen: 'Listen', slowly: 'Slowly',
     makeSentence: 'Make a sentence', fixOrder: 'Put in order', listenSentences: 'Listen',
     saidIt: '{P} said it!', tried: '{P} tried!', again: 'Again', home: 'Home',
+    talker: { core: 'Main words', more: 'More words', phrases: 'My phrases', undo: 'Undo', clear: 'Clear', say: 'Say it', modelTip: 'Model, don\'t demand' },
   },
   hi: {
     tiles: { talk: 'बात करो', words: 'शब्द', choices: 'चुनो', sentences: 'वाक्य', play: 'खेलो', trace: 'लिखो', things: 'मेरी चीज़ें', day: 'मेरा दिन' },
@@ -954,6 +1051,7 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'वापस', next: 'आगे', previous: 'पीछे', listen: 'सुनो', slowly: 'धीरे',
     makeSentence: 'वाक्य बनाओ', fixOrder: 'क्रम में लगाओ', listenSentences: 'सुनो',
     saidIt: 'बोल दिया!', tried: 'कोशिश की!', again: 'फिर से', home: 'घर',
+    talker: { core: 'मुख्य शब्द', more: 'और शब्द', phrases: 'मेरी बातें', undo: 'एक हटाओ', clear: 'सब हटाओ', say: 'बोलो', modelTip: 'दिखाओ, माँगो मत' },
   },
   gu: {
     tiles: { talk: 'વાત કરો', words: 'શબ્દો', choices: 'પસંદ કરો', sentences: 'વાક્યો', play: 'રમો', trace: 'લખો', things: 'મારી વસ્તુઓ', day: 'મારો દિવસ' },
@@ -962,6 +1060,7 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'પાછા', next: 'આગળ', previous: 'પાછળ', listen: 'સાંભળો', slowly: 'ધીમે',
     makeSentence: 'વાક્ય બનાવો', fixOrder: 'ક્રમમાં ગોઠવો', listenSentences: 'સાંભળો',
     saidIt: 'બોલી બતાવ્યું!', tried: 'પ્રયત્ન કર્યો!', again: 'ફરીથી', home: 'ઘર',
+    talker: { core: 'મુખ્ય શબ્દો', more: 'વધુ શબ્દો', phrases: 'મારી વાતો', undo: 'એક કાઢો', clear: 'બધું કાઢો', say: 'બોલો', modelTip: 'બતાવો, માગશો નહીં' },
   },
   mr: {
     tiles: { talk: 'बोलू या', words: 'शब्द', choices: 'निवड', sentences: 'वाक्ये', play: 'खेळ', trace: 'गिरवा', things: 'माझ्या वस्तू', day: 'माझा दिवस' },
@@ -970,6 +1069,7 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'मागे', next: 'पुढे', previous: 'आधीचं', listen: 'ऐक', slowly: 'हळू',
     makeSentence: 'वाक्य बनव', fixOrder: 'क्रमाने लाव', listenSentences: 'ऐक',
     saidIt: 'बोलून दाखवलं!', tried: 'प्रयत्न केला!', again: 'पुन्हा', home: 'घर',
+    talker: { core: 'मुख्य शब्द', more: 'आणखी शब्द', phrases: 'माझी वाक्यं', undo: 'एक काढा', clear: 'सगळं काढा', say: 'बोला', modelTip: 'दाखवा, मागू नका' },
   },
   // TODO(native review): Tamil screen text
   ta: {
@@ -979,6 +1079,7 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'பின்னால்', next: 'அடுத்து', previous: 'முன்பு', listen: 'கேள்', slowly: 'மெதுவாக',
     makeSentence: 'வாக்கியம் செய்', fixOrder: 'வரிசைப்படுத்து', listenSentences: 'கேள்',
     saidIt: 'சொல்லியாச்சு!', tried: 'முயற்சி செய்தாச்சு!', again: 'மீண்டும்', home: 'வீடு',
+    talker: { core: 'முக்கிய சொற்கள்', more: 'மேலும் சொற்கள்', phrases: 'என் சொற்றொடர்கள்', undo: 'ஒன்றை நீக்கு', clear: 'எல்லாம் நீக்கு', say: 'சொல்', modelTip: 'காட்டுங்கள், கேட்காதீர்கள்' },
   },
   bn: {
     tiles: { talk: 'কথা বলো', words: 'শব্দ', choices: 'বেছে নাও', sentences: 'বাক্য', play: 'খেলা', trace: 'লেখো', things: 'আমার জিনিস', day: 'আমার দিন' },
@@ -987,6 +1088,7 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'পিছনে', next: 'পরের', previous: 'আগের', listen: 'শোনো', slowly: 'আস্তে',
     makeSentence: 'বাক্য বানাও', fixOrder: 'সাজিয়ে রাখো', listenSentences: 'শোনো',
     saidIt: 'বলেছে!', tried: 'চেষ্টা করেছে!', again: 'আবার', home: 'বাড়ি',
+    talker: { core: 'মূল শব্দ', more: 'আরো শব্দ', phrases: 'আমার কথা', undo: 'একটা মোছো', clear: 'সব মোছো', say: 'বলো', modelTip: 'দেখাও, চেয়ো না' },
   },
   // TODO(native review): Odia screen text
   or: {
@@ -996,6 +1098,7 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'ପଛକୁ', next: 'ଆଗକୁ', previous: 'ଆଗରୁ', listen: 'ଶୁଣ', slowly: 'ଧୀରେ',
     makeSentence: 'ବାକ୍ୟ ଗଢ଼', fixOrder: 'କ୍ରମରେ ସଜାଅ', listenSentences: 'ଶୁଣ',
     saidIt: 'କହିଲା!', tried: 'ଚେଷ୍ଟା କଲା!', again: 'ପୁଣି', home: 'ଘର',
+    talker: { core: 'ମୁଖ୍ୟ ଶବ୍ଦ', more: 'ଅଧିକ ଶବ୍ଦ', phrases: 'ମୋ କଥା', undo: 'ଗୋଟିଏ ହଟାଅ', clear: 'ସବୁ ହଟାଅ', say: 'କୁହ', modelTip: 'ଦେଖାଅ, ମାଗ ନାହିଁ' },
   },
 };
 

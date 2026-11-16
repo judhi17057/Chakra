@@ -1,10 +1,33 @@
 /**
  * Helpers for reading the content file. Pure functions only – easy to test.
  */
-import { choicePairs, interests, languages, sentences, ui, uiReview, words } from './content';
+import {
+  choicePairs,
+  coreBoard,
+  interests,
+  languages,
+  phraseStarters,
+  quickPhrases,
+  sentences,
+  talkerFolders,
+  ui,
+  uiReview,
+  words,
+} from './content';
 import type { CategoryId, Interest, Lang, LangText, Sentence, UiStrings, Word } from './types';
 
-export { choicePairs, interests, languages, sentences, ui, words };
+export {
+  choicePairs,
+  coreBoard,
+  interests,
+  languages,
+  phraseStarters,
+  quickPhrases,
+  sentences,
+  talkerFolders,
+  ui,
+  words,
+};
 export type * from './types';
 
 export const LANG_CODES: Lang[] = languages.map((l) => l.code);
@@ -103,6 +126,7 @@ export function uiFor(lang: Lang): UiStrings {
     ...l,
     tiles: { ...en.tiles, ...l.tiles },
     categories: { ...en.categories, ...l.categories },
+    talker: { ...en.talker, ...l.talker },
   };
 }
 
@@ -133,7 +157,7 @@ export function favouriteIds(
 }
 
 export interface MissingItem {
-  kind: 'word' | 'sentence' | 'screen text';
+  kind: 'word' | 'sentence' | 'screen text' | 'quick phrase';
   id: string;
   english: string;
 }
@@ -147,6 +171,8 @@ export function missingTranslations(lang: Lang): MissingItem[] {
   for (const s of sentences)
     if (!s.cards[lang]?.trim())
       out.push({ kind: 'sentence', id: s.id, english: joinCards(parseCards(s.cards.en)) });
+  for (const q of quickPhrases)
+    if (!q.text[lang]?.trim()) out.push({ kind: 'quick phrase', id: q.id, english: q.text.en });
   const l = ui[lang];
   const flat = (o: object, prefix = ''): [string, string][] =>
     Object.entries(o).flatMap(([k, v]) =>
@@ -175,6 +201,8 @@ export function reviewList(lang: Lang): MissingItem[] {
   for (const s of sentences)
     if (s.review?.includes(lang))
       out.push({ kind: 'sentence', id: s.id, english: joinCards(parseCards(s.cards.en)) });
+  for (const q of quickPhrases)
+    if (q.review?.includes(lang)) out.push({ kind: 'quick phrase', id: q.id, english: q.text.en });
   if (uiReview.includes(lang))
     out.push({ kind: 'screen text', id: 'all', english: 'Child screen labels' });
   return out;

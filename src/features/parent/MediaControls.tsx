@@ -21,7 +21,8 @@ export function RecordControl({
   label,
 }: {
   itemKey: string;
-  lang: Lang;
+  /** '*' for things that are not tied to a language (his own phrases). */
+  lang: Lang | '*';
   label: string;
 }) {
   useLibrary((s) => s.version);

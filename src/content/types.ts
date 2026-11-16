@@ -104,6 +104,36 @@ export interface Interest {
   expansion: string[];
 }
 
+/** A Talker quick button: one whole phrase, spoken straight away. */
+export interface QuickPhrase {
+  id: string;
+  picture: string;
+  text: LangText;
+  /** TODO(native review) */
+  review?: Lang[];
+}
+
+/** An empty place on the My Phrases board, with a hint for the parent. */
+export interface PhraseStarter {
+  /** Its fixed place on the board (0 = first). Never changes. */
+  slot: number;
+  /** Shown to the parent only. */
+  hint: string;
+  /** Suggested picture (a word id). */
+  picture: string;
+}
+
+/** One of HIS phrases, exactly as he says it, saved by the parent on this device. */
+export interface Phrase {
+  id: string;
+  slot: number;
+  /** Exactly what he says, e.g. "go running" or "pani darkar". Never corrected. */
+  text: string;
+  /** What it means to him, e.g. "I want to go outside". Helps the listener. */
+  meaning: string;
+  picture: string;
+}
+
 /** Text used on child screens. `{a}`, `{b}` and `{x}` are filled in with words. */
 export interface UiStrings {
   tiles: Record<TileId, string>;
@@ -125,6 +155,21 @@ export interface UiStrings {
   tried: string;
   again: string;
   home: string;
+  /** Talker (picture communication board). */
+  talker: {
+    /** Tab with the fixed core words. */
+    core: string;
+    /** Tab with the folders (food, toys, people…). */
+    more: string;
+    /** Tab with his own whole phrases. */
+    phrases: string;
+    undo: string;
+    clear: string;
+    /** The sentence strip: tap to say the whole message. */
+    say: string;
+    /** Shown to the parent in "parent model" mode. */
+    modelTip: string;
+  };
 }
 
 export type TileId =

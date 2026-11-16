@@ -25,7 +25,8 @@ export function HomeScreen() {
               className="tile"
               data-testid={`tile-${t}`}
               onClick={() => {
-                if (!checkpoint()) navigate(`/${t}`);
+                // His voice is always available: the session timer never blocks the Talker.
+                if (t === 'talk' || !checkpoint()) navigate(`/${t}`);
               }}
             >
               <span className="tile-pic" aria-hidden="true">

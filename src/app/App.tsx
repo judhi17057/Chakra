@@ -12,6 +12,7 @@ import { useSettings } from '../state/settings';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { parts, useRoute } from './router';
 
+const TalkerScreen = lazy(() => import('../features/talker/TalkerScreen'));
 const WordsScreen = lazy(() => import('../features/words/WordsScreen'));
 const ChoicesScreen = lazy(() => import('../features/choices/ChoicesScreen'));
 const SentencesScreen = lazy(() => import('../features/sentences/SentencesScreen'));
@@ -24,6 +25,7 @@ const RewardLayer = lazy(() =>
 /** After the first screen is up, quietly load the activities so they open instantly. */
 function prefetchActivities() {
   const load = () => {
+    void import('../features/talker/TalkerScreen');
     void import('../features/words/WordsScreen');
     void import('../features/choices/ChoicesScreen');
     void import('../features/sentences/SentencesScreen');
@@ -77,6 +79,9 @@ export function App() {
   const [section] = parts(route);
   let screen;
   switch (section) {
+    case 'talk':
+      screen = <TalkerScreen />;
+      break;
     case 'words':
       screen = <WordsScreen />;
       break;

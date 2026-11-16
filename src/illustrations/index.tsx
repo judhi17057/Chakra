@@ -10,6 +10,7 @@ import { home } from './home';
 import { C } from './kit';
 import { body, feelings, people } from './people';
 import { places } from './places';
+import { talkerWords } from './talker';
 import { toys, vehicles } from './toys';
 import type { Drawings } from './types';
 
@@ -26,6 +27,7 @@ export const drawings: Drawings = {
   ...actions,
   ...describe,
   ...extras,
+  ...talkerWords,
 };
 
 export function hasDrawing(name: string): boolean {

@@ -5,7 +5,7 @@
 import type { Lang } from '../content/types';
 import { getLinkedBlob, getMeta, setMeta } from '../db/db';
 import { getProfileId, getSettings } from '../state/settings';
-import { hasLink } from '../state/library';
+import { hasRecording, recordingLang } from '../state/library';
 import { playBlob, stopRecordingPlayback } from './media';
 import { playSfx, setSfxVolume } from './sfx';
 import { createSpeaker, type SpeakRequest, type SpeechSource } from './speech';
@@ -44,8 +44,8 @@ export async function clearSilentItems(): Promise<void> {
 const speaker = createSpeaker({
   async getRecording(key, lang) {
     // Avoid a database read when we already know nothing is recorded.
-    if (!hasLink(key, lang, 'audio')) return undefined;
-    return getLinkedBlob(getProfileId(), key, lang, 'audio');
+    if (!hasRecording(key, lang)) return undefined;
+    return getLinkedBlob(getProfileId(), key, recordingLang(key, lang), 'audio');
   },
   playBlob,
   hasVoice,

@@ -46,6 +46,11 @@
 | Interest          | `{ id: 'fan', pack: [wordIds], expansion: [wordIds] }`                                                                                                                                                                                     |
 | Child-screen text | `ui: { en: {...}, hi: {...}, … }` with `{a}`/`{b}`/`{x}` templates per language                                                                                                                                                            |
 
+Talker content (same file): `coreBoard` (the fixed 6 × 8 layout of core word ids), `talkerFolders`,
+`quickPhrases` (per-language text) and `phraseStarters` (15 hinted places for the parent to fill).
+Parent-saved phrases are stored on the device as `custom` items of type `phrase`:
+`{ id, slot, text, meaning, picture }`.
+
 ### Device data (IndexedDB, database `chakra`, everything keyed by `profileId`)
 
 | Store       | Key         | Value                                                               |

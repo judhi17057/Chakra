@@ -13,7 +13,7 @@ import {
   type Resolved,
   type ResolvedSentence,
 } from '../content';
-import type { ChoicePair, Lang, Sentence, Word } from '../content/types';
+import type { ChoicePair, Lang, Phrase, Sentence, Word } from '../content/types';
 import {
   deleteCustom,
   getMedia,
@@ -34,6 +34,8 @@ interface LibraryState {
   customWords: Word[];
   customSentences: Sentence[];
   customChoices: ChoicePair[];
+  /** His own phrases for the Talker, saved by the parent. */
+  phrases: Phrase[];
   /** overrideKey → text */
   overrides: Record<string, string>;
   /** linkKey → link */
@@ -46,6 +48,7 @@ interface LibraryState {
   addCustom(type: 'word', data: Word): Promise<void>;
   addCustom(type: 'sentence', data: Sentence): Promise<void>;
   addCustom(type: 'choice', data: ChoicePair): Promise<void>;
+  addCustom(type: 'phrase', data: Phrase): Promise<void>;
   removeCustom(id: string): Promise<void>;
   rename(wordId: string, lang: Lang, text: string): Promise<void>;
 }
@@ -55,6 +58,7 @@ export const useLibrary = create<LibraryState>((set, get) => ({
   customWords: [],
   customSentences: [],
   customChoices: [],
+  phrases: [],
   overrides: {},
   links: {},
   photoUrls: {},
@@ -72,6 +76,7 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       customWords: byType<Word>('word'),
       customSentences: byType<Sentence>('sentence'),
       customChoices: byType<ChoicePair>('choice'),
+      phrases: byType<Phrase>('phrase').sort((a, b) => a.slot - b.slot),
       overrides: Object.fromEntries(overrides.map((o) => [o.key, o.text])),
       links: Object.fromEntries(links.map((l) => [l.key, l])),
       version: get().version + 1,
@@ -87,7 +92,10 @@ export const useLibrary = create<LibraryState>((set, get) => ({
     await loadPhotoUrls();
   },
 
-  async addCustom(type: 'word' | 'sentence' | 'choice', data: Word | Sentence | ChoicePair) {
+  async addCustom(
+    type: 'word' | 'sentence' | 'choice' | 'phrase',
+    data: Word | Sentence | ChoicePair | Phrase,
+  ) {
     const profileId = get().profileId;
     if (!profileId) return;
     const item: CustomItem = { id: data.id, profileId, type, data, createdAt: Date.now() };
@@ -206,4 +214,14 @@ export function photoFor(itemKey: string): string | undefined {
   if (!s.profileId) return undefined;
   const link = s.links[linkKey(s.profileId, itemKey, '*', 'photo')];
   return link ? s.photoUrls[link.mediaId] : undefined;
+}
+
+/** Phrases are his own words, not tied to a language: their recordings use '*'. */
+export function recordingLang(itemKey: string, lang: Lang): Lang | '*' {
+  return itemKey.startsWith('phrase:') ? '*' : lang;
+}
+
+/** True when the parent has recorded this item (for the language it would play in). */
+export function hasRecording(itemKey: string, lang: Lang): boolean {
+  return hasLink(itemKey, recordingLang(itemKey, lang), 'audio');
 }

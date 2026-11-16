@@ -1083,3 +1083,350 @@ img {
   border: 3px solid var(--line);
   margin-bottom: 8px;
 }
+
+/* ── Talker (picture communication board) ───────────────────────────────── */
+.talker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--tap);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top corner'
+    'strip strip'
+    'grid grid'
+    'dock dock';
+  gap: 6px;
+  padding: 6px;
+}
+.talker-top {
+  grid-area: top;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.talker-top .spacer {
+  flex: 1;
+}
+.talker > .gate-corner {
+  grid-area: corner;
+}
+.talker-strip-wrap {
+  grid-area: strip;
+  position: relative;
+  min-width: 0;
+}
+.talker-strip {
+  width: 100%;
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 18px;
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  text-align: left;
+  overflow: hidden;
+}
+.talker-strip.text-only {
+  background: var(--accent-soft);
+}
+.talker-strip .chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.talker-strip .chips::-webkit-scrollbar {
+  display: none;
+}
+.talker-strip .placeholder {
+  align-self: center;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.talker-strip .say-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-ink);
+}
+.chip {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  max-width: 120px;
+}
+.chip .pic {
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+.chip .pic svg,
+.chip .pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.chip .label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip.phrase {
+  max-width: 200px;
+  padding: 0 6px;
+  border-left: 2px solid var(--line);
+  border-right: 2px solid var(--line);
+}
+.chip .meaning {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talker-toast {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 18px;
+  border: 3px solid var(--type-social-line);
+  background: var(--type-social);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 4.5vw, 1.6rem);
+  pointer-events: none;
+}
+.talker-toast .pic {
+  display: block;
+  width: 60px;
+  height: 60px;
+  flex: none;
+}
+.talker-grid {
+  grid-area: grid;
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+}
+.talker-row {
+  display: contents;
+}
+.talker-empty {
+  min-width: 0;
+  min-height: 0;
+}
+.talker-btn {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 3px solid var(--type-thing-line);
+  background: var(--type-thing);
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+.talker-btn:active {
+  transform: scale(0.97);
+}
+.talker-btn .pic {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+.talker-btn .pic svg,
+.talker-btn .pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.talker-btn .label {
+  flex: none;
+  font-weight: 700;
+  font-size: clamp(0.72rem, 2.3vmin, 1.15rem);
+  line-height: 1.1;
+  text-align: center;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.talker-btn.t-person {
+  background: var(--type-person);
+  border-color: var(--type-person-line);
+}
+.talker-btn.t-action {
+  background: var(--type-action);
+  border-color: var(--type-action-line);
+}
+.talker-btn.t-describe {
+  background: var(--type-describe);
+  border-color: var(--type-describe-line);
+}
+.talker-btn.t-place {
+  background: var(--type-place);
+  border-color: var(--type-place-line);
+}
+.talker-btn.t-social {
+  background: var(--type-social);
+  border-color: var(--type-social-line);
+}
+/* Folders look like a card with a tab, so they read as "more inside". */
+.talker-btn.folder {
+  background: var(--surface);
+  border-color: var(--ink-soft);
+  border-top-width: 9px;
+}
+.talker-btn.phrase {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  border-style: double;
+  border-width: 5px;
+}
+.talker-dock {
+  grid-area: dock;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.talker-tabs {
+  flex: 4 1 300px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+.talker-quick {
+  flex: 5 1 340px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+.talker-tab,
+.talker-quick-btn {
+  min-width: 0;
+  min-height: var(--tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px;
+  border-radius: 14px;
+  border: 3px solid var(--line);
+  background: var(--surface);
+}
+.talker-tab[aria-current='page'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.talker-quick-btn {
+  border-color: var(--type-social-line);
+  background: var(--type-social);
+}
+.talker-tab .pic,
+.talker-quick-btn .pic {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+.talker-tab .label,
+.talker-quick-btn .label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  max-width: 100%;
+  text-align: center;
+  /* up to two lines, so "I need a break" is not cut off */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+/* Switch scanning: a steady, calm highlight that steps along. Never flashes. */
+.scan-on,
+.scan-group-on[data-scan],
+.scan-group-on > [data-scan],
+.scan-group-on [data-scan] {
+  outline: 5px solid var(--focus);
+  outline-offset: -3px;
+}
+.scan-on {
+  outline-width: 8px;
+}
+/* Short landscape phones: back/undo/clear sit beside the strip to save height. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .talker {
+    grid-template-columns: auto minmax(0, 1fr) var(--tap);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'top strip corner'
+      'grid grid grid'
+      'dock dock dock';
+  }
+  .talker-top .spacer {
+    display: none;
+  }
+  .talker-strip {
+    min-height: var(--tap);
+  }
+  .talker-tab,
+  .talker-quick-btn {
+    min-height: 60px;
+  }
+}
+.all-done .talk-anyway {
+  width: min(60vw, 220px);
+  min-height: 140px;
+}
+
+/* Parent area: little map of the Talker board */
+.board-map {
+  display: grid;
+  gap: 3px;
+  font-size: 0.78rem;
+  min-width: 460px;
+}
+.board-map > span {
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+  text-align: center;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+.board-map > span.shown {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
