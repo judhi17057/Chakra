@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { setSfxVolume, unlockAudio } from '../audio/sfx';
 import { initTTS } from '../audio/tts';
 import { requestPersist } from '../db/storage';
+import { isNativeApp } from '../native/platform';
 import { useDocumentLanguage } from '../i18n';
 import { useLibrary } from '../state/library';
 import { useSettings } from '../state/settings';
@@ -49,7 +50,8 @@ export function App() {
       const id = useSettings.getState().profile?.id;
       if (id && !cancelled) await useLibrary.getState().load(id);
       initTTS();
-      void requestPersist();
+      if (isNativeApp()) void import('../native/android').then((m) => m.initAndroid());
+      else void requestPersist();
       prefetchActivities();
     })();
     const unlock = () => unlockAudio();

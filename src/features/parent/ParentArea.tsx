@@ -168,7 +168,7 @@ const QUICK_STEPS: { id: string; title: string; body: string; go: string }[] = [
   {
     id: 'photo',
     title: 'Add his fan photo',
-    body: 'Open Words → find “fan” → Add photo. Take a picture of the fan he loves.',
+    body: 'Open Words → find “fan” → Take photo. Take a picture of the fan he loves.',
     go: '/parent/words',
   },
   {

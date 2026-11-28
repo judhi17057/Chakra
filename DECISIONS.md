@@ -195,3 +195,48 @@ Choices made while building Chakra, and why. Newest phase at the bottom.
 - **Switch scanning** is row-then-button, at a parent-set pace (0.8–4 s). The highlight is a steady
   outline that steps along; it never flashes. After two rounds with no choice it steps back out,
   so nobody gets trapped. The back button and the parent corner still work by touch.
+
+## Android app (APK)
+
+- **Capacitor 8** wraps the same web app in an Android project (`android/`). The built web files
+  are copied into the APK and served from the phone itself, so the app works offline from the
+  first launch. The Android build uses `vite build --mode android` into `dist-android/`. It has no
+  service worker, because the files are already inside the app; the website build in `dist/` is
+  unchanged.
+- **Speech:** Android's built-in WebView has no Web Speech API, so inside the app speech goes to
+  the phone's own text-to-speech engine through `@capacitor-community/text-to-speech`. The same
+  fallback order and "never read a language with another language's voice" rule apply. On-device
+  voices are preferred over network ones. The plugin is loaded only inside the app (dynamic
+  import), so the website does not download it.
+- **Platform check without an import:** `window.Capacitor.isNativePlatform()`, which Capacitor
+  sets before our code runs. This keeps `@capacitor/core` out of the website's first load.
+- **Back button:** on child screens the phone's Back button does nothing, so he cannot leave or jump
+  around by accident; the on-screen back button is the way back. In the parent area it steps back
+  to the parent menu, then to his home screen. Speech stops when the app goes to the background.
+- **Photos:** in the app, a file input with `capture` opens only the camera, so the parent area now
+  has **Take photo** and **Choose photo** (gallery) buttons. This also helps in browsers.
+- **Screen layout:** `viewport-fit=cover` was removed, so pages always stay inside the safe area
+  and nothing is drawn under the status bar or the gesture bar on Android 15+ edge-to-edge
+  screens. The app theme is always light, with the same soft background behind the system bars and
+  dark status-bar icons.
+- **Permissions:** microphone and camera (requested only when the parent presses Record or Take
+  photo), and `INTERNET`. Chakra makes no network calls. `INTERNET` stays because the WebView
+  serves the bundled pages through a local `https://localhost` address. Removing it could not be
+  tested on a device here, and a blank app would be worse.
+- **No cloud backup:** `allowBackup="false"` plus data-extraction rules keep his recordings and
+  photos out of Google's automatic backup and device-to-device copy. The cost is that a new phone
+  starts empty until the Phase 6 backup file exists.
+- **Signing:** a 4096-bit RSA release key (`chakra-release.jks`, valid 30 years) was generated for
+  the family. It and its passwords (`android/keystore.properties`) are git-ignored and handed to the
+  parent to keep, because losing them means an update would need an uninstall (losing his data).
+  CI reads the same key from repository secrets. The APK is v2-signed, which covers Android 7.0+
+  (minSdk 24).
+- **Version:** `versionName` comes from `package.json` (0.2.0), and
+  `versionCode = major×10000 + minor×100 + patch` (200), so every new version installs as an
+  update.
+- **Icons and splash** are redrawn from the app's own fan icon (`scripts/make-android-assets.mjs`),
+  including an adaptive icon. No Capacitor artwork is left.
+- **Not tested on a real phone or emulator yet:** the build machine has no hardware virtualisation.
+  The APK was checked with Android's own tools (signature, manifest, permissions, bundled files),
+  the Android-mode web build was run in Chromium, and the native speech and Back-button logic is
+  unit-tested with the plugins mocked.

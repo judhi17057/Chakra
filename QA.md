@@ -22,6 +22,22 @@ matter here.
       work.
 - [ ] Fonts show correctly offline in every language (no boxes or tofu).
 
+## Android app (APK)
+
+- [ ] The APK installs on an Android 7+ phone ("Install anyway" if Play Protect asks).
+- [ ] The launcher icon and the splash screen show the Chakra fan (no Capacitor logo).
+- [ ] It opens and works with airplane mode on, from the very first launch.
+- [ ] Nothing is hidden under the status bar or the gesture bar, in portrait and landscape.
+- [ ] Words speak with the phone's voice (English, and every language with voice data installed).
+      Audio & language check lists the phone's voices; missing ones are flagged.
+- [ ] Record asks for the microphone once; the recording plays back. Take photo opens the
+      camera; Choose photo opens the gallery.
+- [ ] The phone's Back button does nothing on child screens. In the parent area it goes to the
+      parent menu, then to his home screen.
+- [ ] Speech stops when the app is sent to the background.
+- [ ] A new version signed with the same key installs over the old one, and his photos,
+      recordings, phrases and settings are still there.
+
 ## Child-proofing
 
 - [ ] Pinch and double-tap do not zoom on child screens. Pull-down does not refresh.
@@ -122,7 +138,7 @@ matter here.
 
 - [ ] Keyboard only: every control can be reached with Tab and used with Enter/Space.
 - [ ] Recording asks for microphone permission only when Record is pressed. Photos ask for the
-      camera only when Add photo is pressed.
+      camera only when Take photo is pressed. Choose photo opens the gallery.
 - [ ] Storage page shows usage. A warning appears when space is low.
 - [ ] "For parents" says plainly that Chakra is not a medical tool and recommends professional
       assessment.

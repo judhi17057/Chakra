@@ -1,3 +1,5 @@
+import { isNativeApp } from '../native/platform';
+
 /** Device storage helpers: how much space is used, and asking the browser to keep our data. */
 
 export interface StorageInfo {
@@ -24,7 +26,8 @@ export async function storageInfo(): Promise<StorageInfo> {
   const persisted = s?.persisted ? await s.persisted().catch(() => false) : false;
   const usage = est.usage ?? 0;
   const quota = est.quota ?? 0;
-  return { usage, quota, low: isLow(usage, quota), persisted };
+  // Inside the Android app the data belongs to the app itself: only uninstalling removes it.
+  return { usage, quota, low: isLow(usage, quota), persisted: persisted || isNativeApp() };
 }
 
 /** Ask the browser not to clear our data under storage pressure. Safe to call often. */

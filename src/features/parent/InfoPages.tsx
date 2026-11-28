@@ -134,7 +134,7 @@ export function PrivacyPage() {
           this device.
         </li>
         <li>
-          The camera and microphone are used only when you press “Add photo” or “Record”, and only
+          The camera and microphone are used only when you press “Take photo” or “Record”, and only
           after you allow it.
         </li>
         <li>

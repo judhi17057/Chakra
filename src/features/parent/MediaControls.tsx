@@ -132,7 +132,8 @@ export function RecordControl({
 
 export function PhotoControl({ itemKey, label }: { itemKey: string; label: string }) {
   useLibrary((s) => s.version + Object.keys(s.photoUrls).length);
-  const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const url = photoFor(itemKey);
   const onFile = async (file: File | undefined) => {
@@ -145,7 +146,8 @@ export function PhotoControl({ itemKey, label }: { itemKey: string; label: strin
       await useLibrary.getState().refreshLinks();
     } finally {
       setBusy(false);
-      if (input.current) input.current.value = '';
+      if (camera.current) camera.current.value = '';
+      if (gallery.current) gallery.current.value = '';
     }
   };
   return (
@@ -159,15 +161,28 @@ export function PhotoControl({ itemKey, label }: { itemKey: string; label: strin
           style={{ objectFit: 'cover', borderRadius: 8 }}
         />
       )}
-      <button
-        type="button"
-        className="btn"
-        onClick={() => input.current?.click()}
-        disabled={busy}
-        aria-label={`${busy ? 'Saving…' : url ? 'Change photo' : 'Add photo'}: ${label}`}
-      >
-        {busy ? 'Saving…' : url ? 'Change photo' : 'Add photo'}
-      </button>
+      {busy ? (
+        <span className="muted">Saving…</span>
+      ) : (
+        <>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => camera.current?.click()}
+            aria-label={`Take photo: ${label}`}
+          >
+            Take photo
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => gallery.current?.click()}
+            aria-label={`Choose photo: ${label}`}
+          >
+            Choose photo
+          </button>
+        </>
+      )}
       {url && (
         <button
           type="button"
@@ -181,11 +196,19 @@ export function PhotoControl({ itemKey, label }: { itemKey: string; label: strin
           Remove photo
         </button>
       )}
+      {/* The camera is opened only when "Take photo" is pressed. */}
       <input
-        ref={input}
+        ref={camera}
         type="file"
         accept="image/*"
         capture="environment"
+        hidden
+        onChange={(e) => void onFile(e.target.files?.[0])}
+      />
+      <input
+        ref={gallery}
+        type="file"
+        accept="image/*"
         hidden
         onChange={(e) => void onFile(e.target.files?.[0])}
       />

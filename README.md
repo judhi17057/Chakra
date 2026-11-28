@@ -74,6 +74,72 @@ work.
 3. Open Chakra from the home screen icon. Everything is now stored on the device, and it works in
    airplane mode.
 
+## Android app (APK)
+
+Chakra also comes as a normal Android app (`Chakra-<version>.apk`). Everything is inside the app,
+so it works with no internet from the very first time it opens. It needs Android 7.0 or newer.
+
+### Install the APK on the phone
+
+1. Copy `Chakra-0.2.0.apk` to the phone (WhatsApp to yourself, a USB cable, Google Drive or Files).
+2. Tap the file. Android asks to allow installing from this source (for example "Files" or
+   "Chrome"): tap **Settings → Allow from this source**, go back, then tap **Install**.
+3. If Google Play Protect shows "unknown developer", tap **More details → Install anyway**. This
+   appears because the app was not downloaded from the Play Store. It does not mean anything is
+   wrong.
+4. Open **Chakra** from the app drawer.
+
+The first time you press **Record** or **Take photo** in the parent area, Android asks for the
+microphone or camera. Nothing else is ever asked for.
+
+### Voices on Android
+
+The app speaks with the phone's own text-to-speech engine. To hear Hindi, Gujarati, Marathi,
+Tamil, Bengali or Odia, open the phone's **Settings → System → Languages → Text-to-speech output →
+Google (Speech Services) → Install voice data** and download the languages you use, while online.
+Parent area → **Audio & language check** shows which voices the phone has. Your own recordings
+always play first, so recording the words he hears most is the best fix for a missing voice.
+
+### Updating the app and the signing key
+
+An APK is signed with a private key. **Android installs a new version over the old one (keeping
+his photos, recordings and progress) only if both are signed with the same key.** If the key is
+lost, the next version can only be installed after uninstalling the old one, which deletes his
+data.
+
+- Keep the key file `chakra-release.jks` and its password file `keystore.properties` somewhere
+  safe (for example a private cloud folder and a USB stick). They are never committed to git.
+- To build a new version, put both files in the `android/` folder, raise `"version"` in
+  `package.json` (for example 0.2.0 → 0.3.0), and run `npm run android:apk`.
+- Uninstalling the app deletes everything in it. Phone cloud backup is switched off for Chakra on
+  purpose, so his recordings and photos never leave the phone. A backup-to-file feature arrives in
+  Phase 6.
+
+### Build the APK yourself
+
+You need Node.js 22+, Java 21 and the Android SDK (Android Studio installs it; or the command-line
+tools with `sdkmanager "platforms;android-36" "build-tools;35.0.0"`).
+
+```bash
+export ANDROID_HOME=$HOME/Android/Sdk
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run android:apk
+```
+
+The APK appears in `release/`. With the signing key files in `android/` you get a signed release
+APK. Without them you get a debug APK (fine for testing, but it cannot update a release install).
+`npm run android:assets` redraws the app icon and splash screen from `public/favicon.svg`.
+
+**Or let GitHub build it:** the **Android APK** workflow (Actions tab → Run workflow) builds the
+APK and attaches it to the run. To sign it with your key, add the repository secrets described at
+the top of `.github/workflows/android-apk.yml`.
+
 ## Keep him inside the app (screen pinning)
 
 - **Android:** Settings → Security (or "Security & privacy" → "More security settings") → **App
@@ -89,16 +155,16 @@ top-right corner for 3 seconds**, then answer a simple sum.
 
 Most changes are made **inside the app** (parent area) and are saved on the device:
 
-| I want to…                                              | Where                                                                            |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Record my voice for a word                              | Parent area → Words, photos & voice → **Record**                                 |
-| Use a photo of his real fan / cup                       | Parent area → Words, photos & voice → **Add photo** (or per pair in **Choices**) |
-| Rename "Dadi" to "Ba"                                   | Parent area → Words → Show: _Family words_ → **Rename**                          |
-| Add a new word                                          | Parent area → Words → **Add a new word**                                         |
-| Add one of his own phrases ("go running") to the Talker | Parent area → Talker → **My Phrases**                                            |
-| Add a sentence                                          | Parent area → Sentences → **Make your own sentence**                             |
-| Add a choice pair                                       | Parent area → Choices → **Add a pair**                                           |
-| Change his favourite / broaden it                       | Parent area → Settings → **His favourite**                                       |
+| I want to…                                              | Where                                                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Record my voice for a word                              | Parent area → Words, photos & voice → **Record**                                                      |
+| Use a photo of his real fan / cup                       | Parent area → Words, photos & voice → **Take photo** or **Choose photo** (or per pair in **Choices**) |
+| Rename "Dadi" to "Ba"                                   | Parent area → Words → Show: _Family words_ → **Rename**                                               |
+| Add a new word                                          | Parent area → Words → **Add a new word**                                                              |
+| Add one of his own phrases ("go running") to the Talker | Parent area → Talker → **My Phrases**                                                                 |
+| Add a sentence                                          | Parent area → Sentences → **Make your own sentence**                                                  |
+| Add a choice pair                                       | Parent area → Choices → **Add a pair**                                                                |
+| Change his favourite / broaden it                       | Parent area → Settings → **His favourite**                                                            |
 
 Recordings always play first, before the device's own voice.
 
@@ -178,7 +244,7 @@ services → Install voice data. Download them while online, and they then work 
 
 ## Backing up
 
-Today all data lives in this browser on this device. Install the app to the home screen so the
+Today all data lives on this device: in the browser for the web app, or inside the Android app. Install the app to the home screen so the
 browser keeps it, and avoid "Clear site data". A one-file backup/restore (JSON plus media in a zip)
 arrives in Phase 6.
 
@@ -186,11 +252,13 @@ arrives in Phase 6.
 
 There is no backend, no accounts, no analytics, no ads and no third-party code at run time. After
 install, the app makes no network calls. The camera and microphone are used only when a parent
-presses Record or Add photo. See the in-app **Privacy** page.
+presses Record or Take photo. See the in-app **Privacy** page.
 
 ## Project layout
 
 ```
+android/          the Android app project (Capacitor); built with `npm run android:apk`
+src/native/       Android-app only code: platform check, Back button
 src/content/      content.ts (the one editable content file), types, helpers
 src/audio/        speech fallback, text-to-speech, synthesised sound effects, recorder
 src/db/           IndexedDB (idb) storage, storage estimate
