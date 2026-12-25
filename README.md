@@ -20,7 +20,8 @@ are no ads, no accounts and no tracking, and all data stays on the device.
 | ----- | ------------------------------------------------------------------ | ------- |
 | 1     | Foundation, Words, Choices, Sentences                              | ✅ done |
 | 2     | Talker (picture communication board / AAC)                         | ✅ done |
-| 3     | Play (mini-games) + Trace (pre-writing)                            | next    |
+| 3a    | His 3D mela (rewards he builds and keeps) + Write                  | done    |
+| 3b    | Play (mini-games)                                                  | next    |
 | 4     | My Day (schedule, First/Then, timer, tokens, stories, calm corner) | planned |
 | 5     | My Things + video modeling + mirror                                | planned |
 | 6     | Progress dashboard, therapist summary, backup, profiles            | planned |
@@ -170,6 +171,33 @@ Recordings always play first, before the device's own voice.
 
 Video clips for video modeling come in Phase 5.
 
+## His mela (rewards)
+
+Every finished task lights part of the wheel at the top of his screen: writing a word, saying a word
+or finishing a sentence lights a whole spoke; choosing and exploring words light part of one. Five
+spokes make a new ride. **He builds it himself** from five pieces, switches it on, picks the speed
+and takes it to his mela, where it stays for good. His mela is also his home screen. Nothing is ever
+taken away and there is no score. For a win in real life (he asked for water at dinner), open
+Parent area → Settings → His mela and light a spoke for him.
+
+If the phone feels slow or warm, switch off **3D pictures and 3D mela** in Settings → Sound and
+motion. He then sees still pictures and keeps everything he built.
+
+## Write
+
+The app asks him out loud, “Please write FAN, then I will show you!”. He writes on the board with his
+finger and the real thing appears and works, because he wrote it.
+
+- **He starts with one letter.** The wheel writes the rest of the word for him. When he manages on his
+  own several times, he slowly gets two letters, then whole short words, then longer ones, then a
+  fainter guide. It drops back quietly when he needs help. You can also fix the step in Settings.
+- **How loud it asks** has its own slider (Settings → Write), full by default. A soft chime always
+  comes first. The app cannot be louder than the phone, so turn the phone’s media volume up too.
+- **Your own voice** works best: record “Please write this, then I will show you!” once there.
+- If he has not started, it asks again twice (0 to 4 times, your choice) and the wheel shows the way.
+- Any order and direction counts, and lines outside the letter are simply ignored. English capitals
+  show where to begin; for Indian scripts the app shows the shape but does not teach stroke order.
+
 ## The Talker (his picture voice)
 
 The Talker is a picture communication board. He taps pictures to put words on the strip at the
@@ -264,7 +292,10 @@ src/audio/        speech fallback, text-to-speech, synthesised sound effects, re
 src/db/           IndexedDB (idb) storage, storage estimate
 src/state/        Zustand stores: settings, library (built-in + parent content), session, log
 src/illustrations original SVG drawings in code (~180 pictures)
-src/themes/       interest engine and rewards
+src/themes/       interest engine
+src/three/        the 3D world: toys, rides, his mela, the sentence train
+src/learning/     hints, difficulty steps, tracing letters
+public/pics/      3D pictures, made by `npm run pictures`
 src/learning/     errorless difficulty ladder, gentle prompt timer, letter link
 src/features/     home, talker, words, choices, sentences, done, parent (each lazy-loaded)
 tests/e2e/        Playwright smoke tests

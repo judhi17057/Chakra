@@ -8,7 +8,7 @@ matter here.
 
 - [ ] **No screen anywhere says "wrong"**, "try again", "incorrect", or shows red/failure states
       (also checked automatically by `src/test/noWrong.test.ts`).
-- [ ] **No flashing, flickering, shaking or strobing anywhere.** Rewards fade gently. Nothing moves
+- [ ] **No flashing, flickering, shaking or strobing anywhere.** The bead and the rides move gently. Nothing moves
       fast.
 - [ ] No sudden loud sound. All sounds are soft and fade in and out at default volume.
 - [ ] No countdowns or visible timers on child screens.
@@ -66,10 +66,10 @@ matter here.
 ## Choices
 
 - [ ] Two big pictures. The question is spoken ("Water or juice?").
-- [ ] Either picture gives "I want …" plus a small reward (fan/wheel/washer per interest).
+- [ ] Either picture gives "I want …" and lights half a spoke on his wheel (once per round).
 - [ ] With no tap for 5 s, the question is asked once more and both pictures glow softly. It never
       repeats again.
-- [ ] Parent mode: "He said it!" gives a bigger reward and "He tried!" a small one. Both appear in
+- [ ] Parent mode: "He said it!" lights a whole spoke and "He tried!" half of one. Both appear in
       the Activity log.
 - [ ] Choice photos (his real cup) show for that pair.
 
@@ -82,6 +82,23 @@ matter here.
       the word. The level goes up slowly after successes and back down quietly.
 - [ ] Changing the level in Settings changes the sentence length.
 - [ ] A parent-made sentence (with voice and photo) appears only in the language it was made in.
+
+## Write
+
+- [ ] On a real phone: the voice asks clearly, after the chime. Is it loud enough? Is it too loud?
+- [ ] Settings → Write → “Hear how loud it is” matches what he hears.
+- [ ] Your own recording plays instead, followed by the word.
+- [ ] Do nothing: it asks again twice, the wheel shows the way, then it stays quiet.
+- [ ] Scribbling, resting a palm on the board, or writing backwards never causes a problem.
+- [ ] After the first letter the wheel writes the rest, and the real thing appears and works.
+- [ ] Try each language you use. The letter on the board is the right shape.
+
+## Mela
+
+- [ ] Five spokes → the “next” button becomes the new ride. He can ignore it and carry on.
+- [ ] Build with the pieces and with the numbers. Speed 0 to 3 works. The ride is in his mela afterwards.
+- [ ] Close the app during building, after the last piece: the ride is still there.
+- [ ] On his phone: is it smooth after ten minutes? Does the phone get warm? If so, switch 3D off.
 
 ## Talker
 
@@ -125,7 +142,7 @@ matter here.
 
 ## Motion
 
-- [ ] Settings → Reduce motion stops all animation (rewards still appear and chime).
+- [ ] Settings → Reduce motion stops all animation (spokes still fill and chime).
 - [ ] The device's "Remove animations" / "Reduce motion" setting is respected.
 
 ## Languages (repeat for each: hi, gu, mr, ta, bn, or)

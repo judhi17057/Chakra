@@ -242,6 +242,7 @@ export default function WriteScreen() {
         <p
           className={`write-word l${item.letters.length}`}
           lang={item.lang}
+          role="img"
           aria-label={label.text}
           data-testid="write-word"
           data-written={Math.min(at, item.letters.length)}

@@ -23,7 +23,7 @@
 │  ├─ db/                 IndexedDB (idb): profiles, settings, media, links, custom items, logs
 │  ├─ state/              Zustand stores: settings, session, content (built-in + custom)
 │  ├─ illustrations/      original flat SVG drawings in code, one registry
-│  ├─ themes/             interest engine (fan / wheel / washing machine / custom) + rewards
+│  ├─ themes/             interest engine (fan / wheel / washing machine / custom)
 │  ├─ learning/           errorless difficulty ladder, prompt timer, helpers
 │  ├─ components/         shared UI: big buttons, tiles, picture, speaker, child shell, gate
 │  ├─ features/           one folder per activity, each lazy-loaded
@@ -73,7 +73,7 @@ localStorage holds only the active profile id (to boot quickly).
    Words, Choices, Sentences (builder, listen, fix-the-order, custom).
 2. **Talker (AAC)**: fixed-position core board, colour key, folders, grid sizes, My Phrases,
    quick buttons, parent model mode, no-speech mode, switch scanning.
-3. **Play + Trace**: errorless mini-games and pre-writing with stroke-order paths.
+3. **His 3D mela + Write** (done), then **Play**: errorless mini-games.
 4. **My Day**: schedule, First/Then, waiting timer, token board, social stories, calm corner.
 5. **My Things + video modeling**: albums, ≤10 s clips, mirror mode, word of the day.
 6. **Parent area & progress**: stages, dashboard, quick logs, diary, therapy log, print

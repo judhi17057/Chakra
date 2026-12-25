@@ -82,16 +82,8 @@ Choices made while building Chakra, and why. Newest phase at the bottom.
 
 - Built-in interests are fan, wheel and washing machine. Any word can be chosen as a custom
   interest, and its picture and sound are used for rewards.
-- Rewards are calm:
-  - fan: spins in a corner
-  - wheel: rolls across the bottom
-  - washer: its drum turns
-
-  A "big" reward (He said it!) is larger and in the centre. There is no confetti and nothing
-  flashes.
-
-- **Interest expansion** is a parent-controlled step counter over a fixed related-word chain per
-  interest (fan → wind → kite → tree → leaves …). It adds words to My favourites one at a time.
+- Rewards: see “Phase 3a” below. The first version (a fan turning in the corner) was removed: it had
+  no meaning for him.
 
 ### UI, safety and child-proofing
 
@@ -240,3 +232,43 @@ Choices made while building Chakra, and why. Newest phase at the bottom.
   The APK was checked with Android's own tools (signature, manifest, permissions, bundled files),
   the Android-mode web build was run in Chromium, and the native speech and Back-button logic is
   unit-tested with the plugins mocked.
+
+## Phase 3a – His 3D mela and Write
+
+### Rewards that mean something
+
+- A parent told us the turning fan after each task made no sense. Rewards now **add up to something he
+  makes**: part of a spoke → a full wheel → a ride he builds in five counted pieces → his mela, which
+  is his home screen. The rules are in `src/state/melaRules.ts` and are tested: they can never go down.
+- The new ride is offered in the place of the “next” button and on the wheel. It is never forced.
+- Every ride has one fixed place for ever, and rides near his favourite come first.
+- The Talker earns nothing. It is his voice, not a task.
+
+### 3D on cheap phones
+
+- three.js, loaded only when a 3D screen opens. One canvas is shared by the whole app. Models are built
+  in code (no downloads) and joined into very few draw calls. Quality drops by itself on slow phones.
+- Small pictures (Talker, tiles, cards) are ready-made images of the same 3D models, so they cost
+  nothing to show. `npm run pictures` makes them again after a drawing changes.
+- Without WebGL, or with 3D switched off, everything still works with flat pictures.
+
+### Write
+
+- “Trace” became **Write**: the app asks aloud, he writes, the thing appears. The parent asked for this
+  because he was not writing at all.
+- **Exception to “one gentle prompt”:** Write asks again, twice by default, because he needs more
+  inviting to start. It is limited and the parent chooses the number (0 to 4).
+- **Loud but not sudden:** the asking voice has its own volume (full by default) and a soft chime first.
+- He writes the first letter and the app does the rest, so the reward is always one letter away at the
+  start. This is errorless: paint shows only on the letter, so it always comes out right.
+- English capitals are drawn as pen lines with a starting dot. For the other scripts the dots come from
+  the shape of the letter itself. We do **not** show an order there, because we have not had stroke
+  order checked by a teacher of each script.
+- The app does not read free handwriting. It knows which letter it asked for.
+- The Write sentences in Hindi, Gujarati, Marathi, Tamil, Bengali and Odia are drafts that need a
+  native speaker’s check.
+
+### Android preview
+
+- Without the signing key, `npm run android:apk` makes “Chakra Preview”, a separate app that installs
+  beside the real one. It cannot replace the real app or see its data.

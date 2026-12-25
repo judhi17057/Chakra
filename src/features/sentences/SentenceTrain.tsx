@@ -5,6 +5,7 @@
 import { lazy, Suspense, useMemo } from 'react';
 import type { Card } from '../../content';
 import type { Lang } from '../../content/types';
+import { useUi } from '../../i18n';
 import { getWord } from '../../state/library';
 import { useSettings } from '../../state/settings';
 import { use3D } from '../../three/gl';
@@ -49,6 +50,7 @@ export function SentenceTrain({
   onTap,
   testId,
 }: Props) {
+  const ui = useUi();
   const live = use3D();
   const still = useSettings((s) => s.settings.reduceMotion);
   const placed = slots.filter((s) => s.state === 'in').length;
@@ -76,11 +78,12 @@ export function SentenceTrain({
         className="train"
         lang={lang}
         aria-label={
-          text ??
+          text ||
           slots
             .filter((s) => s.state === 'in')
             .map((s) => s.card?.text)
-            .join(' ')
+            .join(' ') ||
+          ui.tiles.sentences
         }
         onClick={onTap}
         data-testid={testId}
