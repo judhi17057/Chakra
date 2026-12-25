@@ -126,6 +126,8 @@ export function uiFor(lang: Lang): UiStrings {
     ...l,
     tiles: { ...en.tiles, ...l.tiles },
     categories: { ...en.categories, ...l.categories },
+    write: { ...en.write, ...l.write },
+    mela: { ...en.mela, ...l.mela },
     talker: { ...en.talker, ...l.talker },
   };
 }

@@ -1,10 +1,10 @@
 /**
  * Shows the parent's real photo for a word if there is one (and photos are on),
- * otherwise the built-in drawing.
+ * otherwise the built-in picture.
  */
-import { Illustration } from '../illustrations';
 import { getWord, photoFor, useLibrary } from '../state/library';
 import { useSettings } from '../state/settings';
+import { Pic } from './Pic';
 
 interface Props {
   wordId: string;
@@ -18,20 +18,20 @@ interface Props {
   drawingOnly?: boolean;
 }
 
-export function Picture({ wordId, label, animate, mode, photoKey, drawingOnly }: Props) {
+/** The parent's photo for a word, if one should be shown. */
+export function useWordPhoto(wordId: string, photoKey?: string): string | undefined {
   useLibrary((s) => s.version + Object.keys(s.photoUrls).length);
   const usePhotos = useSettings((s) => s.settings.usePhotos);
+  if (!usePhotos) return undefined;
+  return (photoKey ? photoFor(photoKey) : undefined) ?? photoFor(`word:${wordId}`);
+}
+
+export function Picture({ wordId, label, animate, mode, photoKey, drawingOnly }: Props) {
+  const photo = useWordPhoto(wordId, photoKey);
   const word = getWord(wordId);
-  const photo =
-    !drawingOnly && usePhotos
-      ? (photoFor(photoKey ?? `word:${wordId}`) ??
-        (photoKey ? photoFor(`word:${wordId}`) : undefined))
-      : undefined;
-  if (photo) {
-    return <img src={photo} alt={label ?? ''} draggable={false} />;
-  }
+  if (photo && !drawingOnly) return <img src={photo} alt={label ?? ''} draggable={false} />;
   return (
-    <Illustration
+    <Pic
       name={word?.picture ?? wordId}
       label={label}
       animate={animate}

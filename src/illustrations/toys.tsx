@@ -146,6 +146,95 @@ export const toys: Drawings = {
       <path d="M44 88 l6 2 l-4 4 Z" fill={C.red} />
     </g>
   ),
+  'giant-wheel': () => (
+    <g>
+      <path d="M22 94 L50 44 L78 94" fill="none" {...L} stroke={C.teal} strokeWidth={5} />
+      <Spin x={50} y={44}>
+        <circle cx={50} cy={44} r={34} fill="none" {...L} stroke={C.orange} strokeWidth={5} />
+        {[0, 45, 90, 135].map((a) => (
+          <line key={a} x1={16} y1={44} x2={84} y2={44} {...L} transform={`rotate(${a} 50 44)`} />
+        ))}
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => (
+          <circle
+            key={a}
+            cx={50 + 34 * Math.cos((a * Math.PI) / 180)}
+            cy={44 + 34 * Math.sin((a * Math.PI) / 180)}
+            r={7}
+            fill={[C.red, C.yellow, C.green, C.blue, C.purple, C.pink, C.teal, C.orange][i]}
+            {...T}
+          />
+        ))}
+      </Spin>
+      <circle cx={50} cy={44} r={7} fill={C.red} {...L} />
+    </g>
+  ),
+  'merry-go-round': () => (
+    <g>
+      <ellipse cx={50} cy={86} rx={42} ry={9} fill={C.purple} {...L} />
+      {[20, 50, 80].map((x) => (
+        <line key={x} x1={x} y1={38} x2={x} y2={82} {...L} stroke={C.orange} />
+      ))}
+      <circle cx={20} cy={62} r={9} fill={C.blue} {...T} />
+      <circle cx={50} cy={56} r={10} fill={C.green} {...T} />
+      <circle cx={80} cy={62} r={9} fill={C.yellow} {...T} />
+      <path d="M50 8 L94 38 L6 38 Z" fill={C.red} {...L} />
+      <path d="M50 8 L62 38 L38 38 Z" fill={C.white} {...T} />
+      <circle cx={50} cy={8} r={5} fill={C.yellow} {...T} />
+    </g>
+  ),
+  windmill: () => (
+    <g>
+      <path d="M36 94 L42 40 L58 40 L64 94 Z" fill={C.cream} {...L} />
+      <path d="M42 40 Q50 26 58 40 Z" fill={C.red} {...L} />
+      <rect x={45} y={76} width={10} height={18} rx={2} fill={C.tan} {...T} />
+      <Spin x={50} y={40}>
+        {[20, 110, 200, 290].map((a, i) => (
+          <rect
+            key={a}
+            x={52}
+            y={6}
+            width={10}
+            height={28}
+            rx={2}
+            fill={[C.yellow, C.red, C.teal, C.green][i]}
+            {...T}
+            transform={`rotate(${a} 50 40)`}
+          />
+        ))}
+      </Spin>
+      <circle cx={50} cy={40} r={5} fill={C.orange} {...T} />
+    </g>
+  ),
+  pinwheel: () => (
+    <g>
+      <line x1={50} y1={42} x2={50} y2={96} {...L} stroke={C.brown} strokeWidth={5} />
+      <Spin x={50} y={42}>
+        {[0, 90, 180, 270].map((a, i) => (
+          <path
+            key={a}
+            d="M50 42 L50 8 L76 18 Z"
+            fill={[C.red, C.yellow, C.teal, C.green][i]}
+            {...L}
+            transform={`rotate(${a} 50 42)`}
+          />
+        ))}
+      </Spin>
+      <circle cx={50} cy={42} r={6} fill={C.white} {...L} />
+    </g>
+  ),
+  mela: () => (
+    <g>
+      <path d="M8 90 L14 52 L62 52 L68 90 Z" fill={C.white} {...L} />
+      <path d="M4 54 L38 20 L72 54 Z" fill={C.red} {...L} />
+      <path d="M28 90 L30 62 L46 62 L48 90 Z" fill={C.purple} {...T} />
+      <path d="M38 20 L38 6 L52 11 L38 16" fill={C.yellow} {...T} />
+      <Spin x={76} y={62}>
+        <circle cx={76} cy={62} r={18} fill="none" {...L} stroke={C.orange} strokeWidth={4} />
+        <path d="M58 62 L94 62 M76 44 L76 80" fill="none" {...T} />
+      </Spin>
+      <path d="M68 94 L76 62 L84 94" fill="none" {...L} stroke={C.teal} strokeWidth={4} />
+    </g>
+  ),
   song: () => (
     <g className="bob-item">
       <path d="M38 70 L38 22 L80 12 L80 60" {...L} fill="none" strokeWidth={4} />

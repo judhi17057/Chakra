@@ -2,12 +2,13 @@
  * Words: pick a category, then one big picture at a time. Tap the picture to hear the
  * word and watch it move (the fan turns, the wheel rolls). Swipe or use the big arrows.
  */
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { parts, navigate, useRoute } from '../../app/router';
 import { sfx, speak } from '../../audio/engine';
 import { ChildShell } from '../../components/ChildShell';
 import { NextIcon, PrevIcon, SpeakerIcon } from '../../components/icons';
-import { Picture } from '../../components/Picture';
+import { BuildNow } from '../../components/NextButton';
+import { Picture, useWordPhoto } from '../../components/Picture';
 import { useSwipe } from '../../components/useSwipe';
 import { favouriteIds } from '../../content';
 import { CATEGORY_PICTURE } from '../../content/pictures';
@@ -17,8 +18,12 @@ import { letterLink } from '../../learning/letters';
 import { logEvent } from '../../state/log';
 import { allWords, getWord, useLibrary, wordLabel } from '../../state/library';
 import { checkpoint } from '../../state/session';
+import { useMela } from '../../state/mela';
 import { useSettings } from '../../state/settings';
+import { use3D } from '../../three/gl';
 import { interestTheme } from '../../themes/interests';
+
+const ToyStage = lazy(() => import('../../three/ToyStage'));
 
 export function wordsFor(cat: CategoryId): Word[] {
   const s = useSettings.getState().settings;
@@ -81,12 +86,15 @@ function WordViewer({ cat }: { cat: CategoryId }) {
   const [index, setIndex] = useState(() =>
     Math.min(positions.get(cat) ?? 0, Math.max(0, list.length - 1)),
   );
-  const [animKey, setAnimKey] = useState(0);
-  const [animating, setAnimating] = useState(false);
+  const [plays, setPlays] = useState(0);
   const [textOnly, setTextOnly] = useState(false);
 
   const word = list[index];
   const label = word ? wordLabel(word.id, lang) : null;
+  const still = useSettings((s) => s.settings.reduceMotion);
+  const photo = useWordPhoto(word?.id ?? '');
+  // A real photo stays a photo; a word the parent added without a photo has no 3D model.
+  const live = use3D() && !photo && !!word && !word.id.startsWith('custom');
 
   const go = (delta: number) => {
     if (!list.length) return;
@@ -94,7 +102,7 @@ function WordViewer({ cat }: { cat: CategoryId }) {
     const next = (index + delta + list.length) % list.length;
     positions.set(cat, next);
     setIndex(next);
-    setAnimating(false);
+    setPlays(0);
     setTextOnly(false);
   };
   const swipe = useSwipe(
@@ -110,11 +118,11 @@ function WordViewer({ cat }: { cat: CategoryId }) {
 
   const tapPicture = () => {
     if (!word) return;
-    setAnimKey((k) => k + 1);
-    setAnimating(true);
-    sfx(word.sound, 2.4);
+    setPlays((k) => k + 1);
+    sfx(word.sound, 2.8);
     void say();
     logEvent('words', 'viewed', word.id);
+    useMela.getState().earn('word', word.id, 1500);
   };
 
   if (!word || !label) {
@@ -130,13 +138,27 @@ function WordViewer({ cat }: { cat: CategoryId }) {
       <div className="viewer" {...swipe}>
         <button
           type="button"
-          className="picture-card"
-          onClick={tapPicture}
+          className={`picture-card${live ? ' live' : ''}`}
+          onClick={(e) => {
+            // The 3D stage handles fingers itself (tap or push); this is for keyboards,
+            // switches and flat pictures.
+            if (!live || e.detail === 0) tapPicture();
+          }}
           aria-label={showLetter ? letterLink(label.text, label.lang) : label.text}
           data-testid="word-picture"
-          key={`${word.id}-${animKey}`}
         >
-          <Picture wordId={word.id} animate={animating} />
+          {live ? (
+            <Suspense fallback={<Picture wordId={word.id} />}>
+              <ToyStage
+                name={word.picture ?? word.id}
+                play={plays}
+                still={still}
+                onTap={tapPicture}
+              />
+            </Suspense>
+          ) : (
+            <Picture key={plays} wordId={word.id} animate={plays > 0} />
+          )}
           {showLetter && (
             <span className="letter-link" aria-hidden="true" lang={label.lang}>
               {letterLink(label.text, label.lang)}
@@ -180,6 +202,7 @@ function WordViewer({ cat }: { cat: CategoryId }) {
           >
             <NextIcon />
           </button>
+          <BuildNow />
         </div>
       </div>
     </ChildShell>

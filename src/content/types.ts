@@ -48,7 +48,18 @@ export type WordType = 'person' | 'action' | 'describe' | 'thing' | 'place' | 's
 export type Motion = 'spin' | 'roll' | 'float' | 'sway' | 'bob' | 'none';
 
 /** Original synthesised sound effect played with the animation. */
-export type SoundName = 'whir' | 'hum' | 'roll' | 'pop' | 'chime' | 'click' | 'whoosh' | 'none';
+export type SoundName =
+  | 'whir'
+  | 'hum'
+  | 'roll'
+  | 'pop'
+  | 'chime'
+  | 'click'
+  | 'whoosh'
+  | 'snap'
+  | 'toot'
+  | 'chug'
+  | 'none';
 
 export interface Word {
   /** Unique id, lowercase with dashes. Also the default picture name. */
@@ -155,6 +166,10 @@ export interface UiStrings {
   tried: string;
   again: string;
   home: string;
+  /** Write: what the app says before and after. {x} is the word. */
+  write: { ask: string; wrote: string };
+  /** His mela (the rides he earns and builds). */
+  mela: { title: string; build: string; speed: string };
   /** Talker (picture communication board). */
   talker: {
     /** Tab with the fixed core words. */

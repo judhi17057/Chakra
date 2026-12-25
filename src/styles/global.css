@@ -565,96 +565,6 @@ img {
   width: 100%;
 }
 
-/* ── Rewards (interest engine) ──────────────────────────────────────────── */
-.reward {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-  z-index: 20;
-}
-.reward.small.centre {
-  place-items: end end;
-  padding: 0 4vw 3vh 0;
-}
-.reward .reward-pic {
-  width: min(30vw, 170px);
-  aspect-ratio: 1;
-  opacity: 0;
-  animation: reward-in 3.4s ease-in-out forwards;
-}
-.reward.big .reward-pic {
-  width: min(58vw, 340px);
-  animation-duration: 5s;
-}
-.reward.roll {
-  place-items: end start;
-  padding-bottom: 6vh;
-}
-.reward.roll .reward-pic {
-  animation-name: reward-roll;
-}
-@keyframes reward-in {
-  0% {
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes reward-roll {
-  0% {
-    opacity: 0;
-    transform: translateX(-10vw);
-  }
-  12% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(80vw);
-  }
-}
-
-/* ── All done ───────────────────────────────────────────────────────────── */
-.all-done {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 24px;
-  text-align: center;
-}
-.all-done .fan {
-  width: min(60vw, 320px);
-  aspect-ratio: 1;
-}
-.all-done .fan .spin {
-  animation: wind-down 9s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
-}
-@keyframes wind-down {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(1440deg);
-  }
-}
-.all-done h2 {
-  font-size: clamp(2rem, 8vw, 3.2rem);
-  margin: 0;
-}
-
 /* ── Illustrations: gentle, optional motion ─────────────────────────────── */
 .ill {
   display: block;
@@ -1058,16 +968,6 @@ img {
 @media print {
   .no-print {
     display: none !important;
-  }
-}
-
-/* With motion off, rewards simply appear and disappear (no fades). */
-.reduce-motion .reward .reward-pic {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .reward .reward-pic {
-    opacity: 1;
   }
 }
 

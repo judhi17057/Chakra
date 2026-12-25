@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chakra 3D scenes (developer tool, not part of the app)</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: linear-gradient(#a9dcf5, #e9f6f3 60%, #fdf1da);
+      }
+      #v {
+        position: fixed;
+        inset: 0;
+      }
+      .canvas3d {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="v"></div>
+    <script type="module" src="./scenes.ts"></script>
+  </body>
+</html>

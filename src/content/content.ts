@@ -439,6 +439,18 @@ export const words: Word[] = [
   // "don't want" lets him say no to something – an important word to respect.
   { id: 'dont-want', category: 'describe', type: 'social', review: ['gu', 'or'],
     text: { en: 'don\'t want', hi: 'नहीं चाहिए', gu: 'નથી જોઈતું', mr: 'नको', ta: 'வேண்டாம்', bn: 'চাই না', or: 'ଦରକାର ନାହିଁ' } },
+
+  // ── His mela: every ride he builds is also a word ─────────────────────────
+  { id: 'mela', category: 'places', type: 'place', motion: 'spin', sound: 'chime',
+    text: { en: 'mela', hi: 'मेला', gu: 'મેળો', mr: 'जत्रा', ta: 'திருவிழா', bn: 'মেলা', or: 'ମେଳା' } },
+  { id: 'giant-wheel', category: 'toys', type: 'thing', motion: 'spin', sound: 'hum', review: ['hi', 'mr', 'ta', 'or'],
+    text: { en: 'giant wheel', hi: 'बड़ा झूला', gu: 'ચકડોળ', mr: 'आकाशपाळणा', ta: 'ராட்டினம்', bn: 'নাগরদোলা', or: 'ରାମଦୋଳି' } },
+  { id: 'merry-go-round', category: 'toys', type: 'thing', motion: 'spin', sound: 'hum', review: ['hi', 'gu', 'mr', 'ta', 'bn', 'or'],
+    text: { en: 'merry-go-round', hi: 'गोल झूला', gu: 'ગોળ હીંચકો', mr: 'मेरी-गो-राउंड', ta: 'குடை ராட்டினம்', bn: 'মেরি-গো-রাউন্ড', or: 'ମେରୀ-ଗୋ-ରାଉଣ୍ଡ' } },
+  { id: 'windmill', category: 'toys', type: 'thing', motion: 'spin', sound: 'whoosh', review: ['bn', 'or'],
+    text: { en: 'windmill', hi: 'पवनचक्की', gu: 'પવનચક્કી', mr: 'पवनचक्की', ta: 'காற்றாலை', bn: 'হাওয়াকল', or: 'ପବନ କଳ' } },
+  { id: 'pinwheel', category: 'toys', type: 'thing', motion: 'spin', sound: 'whir', review: ['ta', 'or'],
+    text: { en: 'pinwheel', hi: 'फिरकी', gu: 'ફરકડી', mr: 'भिरभिरं', ta: 'காற்றாடி', bn: 'চরকি', or: 'ଚକ୍ରି' } },
 ];
 
 /* -----------------------------------------------------------------------------
@@ -1036,12 +1048,14 @@ export const phraseStarters: PhraseStarter[] = [
  * --------------------------------------------------------------------------- */
 export const ui: Record<Lang, UiStrings> = {
   en: {
-    tiles: { talk: 'Talk', words: 'Words', choices: 'Choices', sentences: 'Sentences', play: 'Play', trace: 'Trace', things: 'My things', day: 'My day' },
+    tiles: { talk: 'Talk', words: 'Words', choices: 'Choices', sentences: 'Sentences', play: 'Play', trace: 'Write', things: 'My things', day: 'My day' },
     categories: { favourites: 'My favourites', food: 'Food & drink', home: 'Home', toys: 'Toys & play', body: 'Body', people: 'People', animals: 'Animals', vehicles: 'Vehicles', places: 'Places & outside', actions: 'Actions', describe: 'Little words', feelings: 'Feelings' },
     or: '{a} or {b}?', want: 'I want {x}', allDone: 'All done',
     back: 'Back', next: 'Next', previous: 'Before', listen: 'Listen', slowly: 'Slowly',
     makeSentence: 'Make a sentence', fixOrder: 'Put in order', listenSentences: 'Listen',
     saidIt: '{P} said it!', tried: '{P} tried!', again: 'Again', home: 'Home',
+    write: { ask: 'Please write {x}, then I will show you!', wrote: 'You wrote {x}!' },
+    mela: { title: 'My mela', build: 'Build it', speed: 'Speed' },
     talker: { core: 'Main words', more: 'More words', phrases: 'My phrases', undo: 'Undo', clear: 'Clear', say: 'Say it', modelTip: 'Model, don\'t demand' },
   },
   hi: {
@@ -1051,6 +1065,8 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'वापस', next: 'आगे', previous: 'पीछे', listen: 'सुनो', slowly: 'धीरे',
     makeSentence: 'वाक्य बनाओ', fixOrder: 'क्रम में लगाओ', listenSentences: 'सुनो',
     saidIt: 'बोल दिया!', tried: 'कोशिश की!', again: 'फिर से', home: 'घर',
+    write: { ask: 'प्लीज़ {x} लिखो, फिर देखो क्या आता है!', wrote: 'तुमने {x} लिखा!' },
+    mela: { title: 'मेरा मेला', build: 'बनाओ', speed: 'चाल' },
     talker: { core: 'मुख्य शब्द', more: 'और शब्द', phrases: 'मेरी बातें', undo: 'एक हटाओ', clear: 'सब हटाओ', say: 'बोलो', modelTip: 'दिखाओ, माँगो मत' },
   },
   gu: {
@@ -1060,15 +1076,19 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'પાછા', next: 'આગળ', previous: 'પાછળ', listen: 'સાંભળો', slowly: 'ધીમે',
     makeSentence: 'વાક્ય બનાવો', fixOrder: 'ક્રમમાં ગોઠવો', listenSentences: 'સાંભળો',
     saidIt: 'બોલી બતાવ્યું!', tried: 'પ્રયત્ન કર્યો!', again: 'ફરીથી', home: 'ઘર',
+    write: { ask: 'પ્લીઝ {x} લખો, પછી જુઓ શું આવે છે!', wrote: 'તમે {x} લખ્યું!' },
+    mela: { title: 'મારો મેળો', build: 'બનાવો', speed: 'ઝડપ' },
     talker: { core: 'મુખ્ય શબ્દો', more: 'વધુ શબ્દો', phrases: 'મારી વાતો', undo: 'એક કાઢો', clear: 'બધું કાઢો', say: 'બોલો', modelTip: 'બતાવો, માગશો નહીં' },
   },
   mr: {
-    tiles: { talk: 'बोलू या', words: 'शब्द', choices: 'निवड', sentences: 'वाक्ये', play: 'खेळ', trace: 'गिरवा', things: 'माझ्या वस्तू', day: 'माझा दिवस' },
+    tiles: { talk: 'बोलू या', words: 'शब्द', choices: 'निवड', sentences: 'वाक्ये', play: 'खेळ', trace: 'लिही', things: 'माझ्या वस्तू', day: 'माझा दिवस' },
     categories: { favourites: 'माझ्या आवडी', food: 'खाणं-पिणं', home: 'घर', toys: 'खेळणी', body: 'शरीर', people: 'माणसं', animals: 'प्राणी', vehicles: 'वाहनं', places: 'ठिकाणं', actions: 'क्रिया', describe: 'छोटे शब्द', feelings: 'भावना' },
     or: '{a} की {b}?', want: 'मला {x} पाहिजे', allDone: 'झालं',
     back: 'मागे', next: 'पुढे', previous: 'आधीचं', listen: 'ऐक', slowly: 'हळू',
     makeSentence: 'वाक्य बनव', fixOrder: 'क्रमाने लाव', listenSentences: 'ऐक',
     saidIt: 'बोलून दाखवलं!', tried: 'प्रयत्न केला!', again: 'पुन्हा', home: 'घर',
+    write: { ask: 'प्लीज {x} लिही, मग बघ काय येतं!', wrote: 'तू {x} लिहिलंस!' },
+    mela: { title: 'माझी जत्रा', build: 'बनव', speed: 'वेग' },
     talker: { core: 'मुख्य शब्द', more: 'आणखी शब्द', phrases: 'माझी वाक्यं', undo: 'एक काढा', clear: 'सगळं काढा', say: 'बोला', modelTip: 'दाखवा, मागू नका' },
   },
   // TODO(native review): Tamil screen text
@@ -1079,6 +1099,8 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'பின்னால்', next: 'அடுத்து', previous: 'முன்பு', listen: 'கேள்', slowly: 'மெதுவாக',
     makeSentence: 'வாக்கியம் செய்', fixOrder: 'வரிசைப்படுத்து', listenSentences: 'கேள்',
     saidIt: 'சொல்லியாச்சு!', tried: 'முயற்சி செய்தாச்சு!', again: 'மீண்டும்', home: 'வீடு',
+    write: { ask: 'தயவுசெய்து {x} எழுது, பிறகு என்ன வருகிறது பார்!', wrote: 'நீ {x} எழுதினாய்!' },
+    mela: { title: 'என் திருவிழா', build: 'கட்டு', speed: 'வேகம்' },
     talker: { core: 'முக்கிய சொற்கள்', more: 'மேலும் சொற்கள்', phrases: 'என் சொற்றொடர்கள்', undo: 'ஒன்றை நீக்கு', clear: 'எல்லாம் நீக்கு', say: 'சொல்', modelTip: 'காட்டுங்கள், கேட்காதீர்கள்' },
   },
   bn: {
@@ -1088,6 +1110,8 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'পিছনে', next: 'পরের', previous: 'আগের', listen: 'শোনো', slowly: 'আস্তে',
     makeSentence: 'বাক্য বানাও', fixOrder: 'সাজিয়ে রাখো', listenSentences: 'শোনো',
     saidIt: 'বলেছে!', tried: 'চেষ্টা করেছে!', again: 'আবার', home: 'বাড়ি',
+    write: { ask: 'প্লিজ {x} লেখো, তারপর দেখো কী আসে!', wrote: 'তুমি {x} লিখেছ!' },
+    mela: { title: 'আমার মেলা', build: 'বানাও', speed: 'গতি' },
     talker: { core: 'মূল শব্দ', more: 'আরো শব্দ', phrases: 'আমার কথা', undo: 'একটা মোছো', clear: 'সব মোছো', say: 'বলো', modelTip: 'দেখাও, চেয়ো না' },
   },
   // TODO(native review): Odia screen text
@@ -1098,6 +1122,8 @@ export const ui: Record<Lang, UiStrings> = {
     back: 'ପଛକୁ', next: 'ଆଗକୁ', previous: 'ଆଗରୁ', listen: 'ଶୁଣ', slowly: 'ଧୀରେ',
     makeSentence: 'ବାକ୍ୟ ଗଢ଼', fixOrder: 'କ୍ରମରେ ସଜାଅ', listenSentences: 'ଶୁଣ',
     saidIt: 'କହିଲା!', tried: 'ଚେଷ୍ଟା କଲା!', again: 'ପୁଣି', home: 'ଘର',
+    write: { ask: 'ଦୟାକରି {x} ଲେଖ, ତା\'ପରେ ଦେଖ କ\'ଣ ଆସୁଛି!', wrote: 'ତୁମେ {x} ଲେଖିଲ!' },
+    mela: { title: 'ମୋ ମେଳା', build: 'ଗଢ଼', speed: 'ବେଗ' },
     talker: { core: 'ମୁଖ୍ୟ ଶବ୍ଦ', more: 'ଅଧିକ ଶବ୍ଦ', phrases: 'ମୋ କଥା', undo: 'ଗୋଟିଏ ହଟାଅ', clear: 'ସବୁ ହଟାଅ', say: 'କୁହ', modelTip: 'ଦେଖାଅ, ମାଗ ନାହିଁ' },
   },
 };

@@ -40,8 +40,8 @@ const built = signed
   ? path.join(android, 'app/build/outputs/apk/release/app-release.apk')
   : path.join(android, 'app/build/outputs/apk/debug/app-debug.apk');
 mkdirSync(path.join(root, 'release'), { recursive: true });
-const out = path.join(root, 'release', `Chakra-${version}${signed ? '' : '-debug'}.apk`);
+const out = path.join(root, 'release', `Chakra-${version}${signed ? '' : '-preview'}.apk`);
 copyFileSync(built, out);
 console.log(
-  `\nAPK ready: ${path.relative(root, out)}${signed ? '' : '  (debug build: no release signing key found)'}`,
+  `\nAPK ready: ${path.relative(root, out)}${signed ? '' : '  (preview: no signing key found, so it installs beside the real app)'}`,
 );

@@ -12,6 +12,15 @@ export default defineConfig({
     ...devices['Pixel 5'],
     // Pixel 5 profile = small Android phone, touch enabled.
     serviceWorkers: 'allow',
+    // Draw 3D in software, so the tests run on machines without a graphics card.
+    launchOptions: {
+      args: [
+        '--use-gl=angle',
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+        '--ignore-gpu-blocklist',
+      ],
+    },
   },
   webServer: {
     command: 'npm run preview',

@@ -19,7 +19,7 @@ import { favouriteIds, quickPhrases, resolveText, talkerFolders } from '../../co
 import { CATEGORY_PICTURE } from '../../content/pictures';
 import type { CategoryId, Lang, Phrase } from '../../content/types';
 import { useLang, useUi } from '../../i18n';
-import { Illustration } from '../../illustrations';
+import { Pic } from '../../components/Pic';
 import { logEvent } from '../../state/log';
 import { allWords, getWord, hasRecording, useLibrary, wordLabel } from '../../state/library';
 import { useSettings } from '../../state/settings';
@@ -209,7 +209,7 @@ export default function TalkerScreen() {
 
   return (
     <div
-      className="child talker"
+      className="child play talker"
       ref={root}
       onContextMenu={(e) => e.preventDefault()}
       data-testid="talker"
@@ -282,7 +282,7 @@ export default function TalkerScreen() {
         {toast && (
           <div className="talker-toast" role="status" lang={toast.lang} data-testid="talk-toast">
             <span className="pic">
-              <Illustration name={toast.picture} />
+              <Pic name={toast.picture} />
             </span>
             {toast.text}
           </div>
@@ -362,7 +362,7 @@ export default function TalkerScreen() {
               data-scan
             >
               <span className="pic">
-                <Illustration name={t.picture} />
+                <Pic name={t.picture} />
               </span>
               <span className="label">{t.label}</span>
             </button>
@@ -382,7 +382,7 @@ export default function TalkerScreen() {
                 data-scan
               >
                 <span className="pic">
-                  <Illustration name={q.picture} />
+                  <Pic name={q.picture} />
                 </span>
                 <span className="label">{r.text}</span>
               </button>

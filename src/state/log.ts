@@ -15,7 +15,11 @@ export type LogEvent =
   | 'tapped'
   | 'modelled'
   | 'spoke'
-  | 'quick';
+  | 'quick'
+  // Write
+  | 'wrote'
+  // Mela
+  | 'ride-built';
 
 export function logEvent(
   activity: string,

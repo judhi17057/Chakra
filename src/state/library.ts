@@ -225,3 +225,9 @@ export function recordingLang(itemKey: string, lang: Lang): Lang | '*' {
 export function hasRecording(itemKey: string, lang: Lang): boolean {
   return hasLink(itemKey, recordingLang(itemKey, lang), 'audio');
 }
+
+/** Hook: look up labels, refreshing when the parent renames a word. */
+export function useWordLabelOf(): (id: string, lang: Lang) => Resolved {
+  useLibrary((s) => s.version);
+  return wordLabel;
+}

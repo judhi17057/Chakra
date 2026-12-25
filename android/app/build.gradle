@@ -43,6 +43,12 @@ android {
         }
     }
     buildTypes {
+        // Without the signing key this is a preview: its own app beside the real one, so
+        // it can never touch (or be blocked by) the installed app and his data.
+        debug {
+            applicationIdSuffix ".preview"
+            versionNameSuffix "-preview"
+        }
         release {
             if (releaseStore) signingConfig signingConfigs.release
             minifyEnabled false

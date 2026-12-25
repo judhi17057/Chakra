@@ -5,11 +5,12 @@
  * Parent mode: the parent waits for him to SAY it, then taps "He said it!" (bigger
  * reward) or "He tried!" (for attempts like "wa"). Every attempt is logged.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { sfx, speak } from '../../audio/engine';
 import { ChildShell } from '../../components/ChildShell';
-import { AgainIcon, NextIcon } from '../../components/icons';
-import { Picture } from '../../components/Picture';
+import { AgainIcon } from '../../components/icons';
+import { NextButton } from '../../components/NextButton';
+import { Picture, useWordPhoto } from '../../components/Picture';
 import { fill } from '../../content';
 import type { ChoicePair, Lang } from '../../content/types';
 import { pronounWord, useLang, useUi } from '../../i18n';
@@ -18,7 +19,10 @@ import { logEvent } from '../../state/log';
 import { allChoices, getWord, useLibrary, wordLabel } from '../../state/library';
 import { checkpoint } from '../../state/session';
 import { useSettings } from '../../state/settings';
-import { giveReward } from '../../themes/reward';
+import { useMela } from '../../state/mela';
+import { use3D } from '../../three/gl';
+
+const ToyStage = lazy(() => import('../../three/ToyStage'));
 
 let lastIndex = 0;
 
@@ -88,14 +92,15 @@ export default function ChoicesScreen() {
     const w = wantSentence(wordId, lang, ui.want);
     sfx(getWord(wordId)?.sound, 1.6);
     void speak({ key: `want:${wordId}`, text: w.text, lang: w.lang });
-    giveReward('small');
+    if (!chosen) useMela.getState().earn('choice', undefined, 1100);
     logEvent('choices', 'chose', wordId, pair.id);
   };
 
   const praise = (kind: 'said' | 'tried') => {
     if (!pair) return;
     setPraised(kind);
-    giveReward(kind === 'said' ? 'big' : 'small');
+    // Speaking lights a whole spoke, trying lights half of one.
+    if (!praised) useMela.getState().earn(kind, undefined, 200);
     logEvent('choices', kind, chosen ?? pair.id, pair.id);
   };
 
@@ -140,10 +145,10 @@ export default function ChoicesScreen() {
               data-testid={`choice-${id}`}
             >
               <span className="pic">
-                <Picture
+                <ChoicePicture
                   wordId={id}
                   photoKey={`choice-photo:${pair.id}:${id}`}
-                  animate={chosen === id}
+                  chosen={chosen === id}
                 />
               </span>
               <span className="label" lang={label.lang}>
@@ -177,18 +182,34 @@ export default function ChoicesScreen() {
         <button type="button" className="round-btn" aria-label={ui.again} onClick={ask}>
           <AgainIcon />
         </button>
-        {chosen && (
-          <button
-            type="button"
-            className="round-btn accent"
-            aria-label={ui.next}
-            onClick={next}
-            data-testid="next"
-          >
-            <NextIcon />
-          </button>
-        )}
+        {(chosen || praised) && <NextButton onNext={next} />}
       </div>
     </ChildShell>
+  );
+}
+
+/** The thing itself in 3D (or the parent's photo of his real one). */
+function ChoicePicture({
+  wordId,
+  photoKey,
+  chosen,
+}: {
+  wordId: string;
+  photoKey: string;
+  chosen: boolean;
+}) {
+  const photo = useWordPhoto(wordId, photoKey);
+  const still = useSettings((s) => s.settings.reduceMotion);
+  const live = use3D() && !photo && !wordId.startsWith('custom');
+  if (!live) return <Picture wordId={wordId} photoKey={photoKey} animate={chosen} />;
+  return (
+    <Suspense fallback={<Picture wordId={wordId} photoKey={photoKey} />}>
+      <ToyStage
+        name={getWord(wordId)?.picture ?? wordId}
+        play={chosen ? 1 : 0}
+        still={still}
+        table={false}
+      />
+    </Suspense>
   );
 }

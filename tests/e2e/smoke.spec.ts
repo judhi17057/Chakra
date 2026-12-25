@@ -1,9 +1,36 @@
 /**
  * Smoke tests for the key child flows, run on a small Android-phone profile against
  * the production build (so the real service worker and offline cache are used).
- * Trace and Play flows are added in Phase 3.
+ * 3D runs on a software renderer here, so these also prove the 3D screens start without errors.
  */
 import { expect, test, type Page } from '@playwright/test';
+
+/** How many spokes are lit on his wheel. */
+const lit = async (page: Page) => Number(await page.getByTestId('meter').getAttribute('data-lit'));
+
+/** Follow the dots of the letter on the board with a finger, a little shakily. */
+async function writeLetter(page: Page) {
+  const pad = page.locator('[data-testid="pad"][data-dots]');
+  await expect(pad).toBeVisible();
+  const dots = JSON.parse((await pad.getAttribute('data-dots'))!) as [number, number, number][];
+  const box = (await pad.boundingBox())!;
+  const k = Math.min(box.width, box.height) / 100;
+  const at = ([x, y]: [number, number, number]) =>
+    [
+      box.x + (box.width - 100 * k) / 2 + (x + 2) * k,
+      box.y + (box.height - 100 * k) / 2 + (y - 2) * k,
+    ] as const;
+  let stroke = -1;
+  for (const d of dots) {
+    if (d[2] !== stroke) {
+      await page.mouse.up();
+      await page.mouse.move(...at(d));
+      await page.mouse.down();
+      stroke = d[2];
+    } else await page.mouse.move(...at(d));
+  }
+  await page.mouse.up();
+}
 
 async function freshHome(page: Page) {
   await page.goto('./');
@@ -67,7 +94,8 @@ test('Choices: any choice is right, then parent mode rewards speech', async ({ p
   await page.goto('./#/choices');
   await expect(page.getByTestId('said-it')).toHaveText('He said it!');
   await page.getByTestId('said-it').click();
-  await expect(page.getByTestId('reward')).toBeVisible();
+  // Speaking lights a whole spoke of his wheel (choosing lit half of one).
+  await expect.poll(() => lit(page)).toBeGreaterThanOrEqual(1);
 });
 
 test('Sentences: put the cards in order (errorless, starts with one card)', async ({ page }) => {
@@ -92,7 +120,8 @@ test('Sentences: make a sentence from cards', async ({ page }) => {
   await tray.locator('.card').first().click();
   await tray.locator('.card').first().click();
   await expect(page.getByTestId('again')).toBeVisible();
-  await expect(page.getByTestId('build-strip').locator('.card.placed')).toHaveCount(2);
+  // Both words are on the train.
+  await expect(page.getByTestId('build-strip')).toHaveAttribute('data-placed', '2');
 });
 
 test('the parent gate needs a 3-second hold and an adult sum', async ({ page }) => {
@@ -226,4 +255,112 @@ test('Talker stays available when the session time is over', async ({ page }) =>
   await expect(page.getByTestId('all-done')).toBeVisible();
   await page.getByTestId('done-talk').click(); // …but his voice is not
   await expect(page.getByTestId('talk-grid')).toBeVisible();
+});
+
+// ── Write and the mela ──────────────────────────────────────────────────────
+
+test('Write: the app asks, he writes one letter, and the real thing appears', async ({ page }) => {
+  await freshHome(page);
+  await page.getByTestId('tile-trace').click();
+  await expect(page.getByTestId('write-ask')).toHaveText('Please write FAN, then I will show you!');
+  await expect(page.getByTestId('write-thing')).toHaveCount(0);
+
+  // A scribble in the corner changes nothing and says nothing.
+  const box = (await page.locator('[data-testid="pad"][data-dots]').boundingBox())!;
+  await page.mouse.move(box.x + 6, box.y + box.height - 6);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 16, box.y + box.height - 16);
+  await page.mouse.up();
+  await expect(page.getByTestId('write-word')).toHaveAttribute('data-written', '0');
+
+  await writeLetter(page); // F – the wheel writes A and N for him
+  await expect(page.getByTestId('write-thing')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('write-word')).toHaveAttribute('data-written', '3');
+  await expect.poll(() => lit(page), { timeout: 10_000 }).toBe(1);
+  await page.getByTestId('next').click();
+  await expect(page.getByTestId('write-ask')).not.toContainText('FAN');
+  await expect(page.locator('body')).not.toContainText(/wrong|try again|incorrect/i);
+});
+
+test('Write: it asks again when he has not started, but not on and on', async ({ page }) => {
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    Object.assign(window, { said });
+    const voice = { name: 'Test', lang: 'en-IN', localService: true, default: true, voiceURI: 't' };
+    const synth = {
+      getVoices: () => [voice],
+      cancel: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      speak: (u: { text: string; volume: number; onend?: () => void }) => {
+        said.push(`${u.text} @${u.volume}`);
+        setTimeout(() => u.onend?.(), 50);
+      },
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: function (this: { text: string }, text: string) {
+        this.text = text;
+      },
+    });
+  });
+  const asks = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { said: string[] }).said.filter((s) => s.startsWith('Please write'))
+          .length,
+    );
+  await page.clock.install();
+  await page.goto('./#/trace');
+  await expect(page.locator('[data-testid="pad"][data-dots]')).toBeVisible();
+  await page.clock.runFor(2000);
+  await expect.poll(asks).toBe(1);
+  for (let i = 0; i < 6; i++) await page.clock.runFor(10_000);
+  expect(await asks()).toBe(3); // once, and two reminders
+  const said = await page.evaluate(() => (window as unknown as { said: string[] }).said);
+  expect(said[0]).toBe('Please write fan, then I will show you! @1'); // at its own, full volume
+});
+
+test('Mela: a full wheel becomes a ride he builds, and it stays', async ({ page }) => {
+  await page.goto('./#/parent/settings');
+  const spoke = page.getByRole('button', { name: 'Light a spoke for something he did' });
+  for (let i = 0; i < 5; i++) await spoke.click();
+  await expect(page.getByRole('status')).toContainText('Lit 5');
+  await page.goto('./#/');
+  await expect(page.getByTestId('meter')).toHaveClass(/full/);
+  await page.getByTestId('meter').click();
+  for (let n = 1; n <= 5; n++) {
+    await expect(page.getByTestId('yard')).toHaveAttribute('data-placed', String(n - 1));
+    await page.getByTestId(`piece-${n}`).click();
+  }
+  await page.getByTestId('speed-3').click();
+  await page.getByTestId('to-mela').click();
+  await expect(page.getByTestId('mela')).toHaveAttribute('data-rides', '2');
+  await expect(page.getByTestId('ride-name')).toHaveText('giant wheel');
+  await page.getByTestId('next').click();
+  await expect(page.getByTestId('ride-name')).not.toHaveText('giant wheel');
+
+  // Still there tomorrow; the wheel is ready to be filled again.
+  await page.goto('./');
+  await page.reload();
+  await page.getByTestId('open-mela').click();
+  await expect(page.getByTestId('mela')).toHaveAttribute('data-rides', '2');
+  expect(await lit(page)).toBe(0);
+});
+
+test('works with 3D switched off', async ({ page }) => {
+  await page.goto('./#/parent/settings');
+  await page.getByLabel('3D pictures and 3D mela').uncheck();
+  await freshHome(page); // reloads at once: the change must already be saved
+  await expect(page.getByTestId('open-mela').locator('img')).toBeVisible();
+  await page.getByTestId('tile-words').click();
+  await page.getByTestId('cat-favourites').click();
+  await page.getByTestId('word-picture').click();
+  await expect(page.getByTestId('word-label')).toHaveText('fan');
+  await page.goto('./#/sentences/fix');
+  await page.getByTestId('fix-tray').locator('.card:not(.used)').first().click();
+  await expect(page.getByTestId('fix-strip').locator('.card.placed')).toHaveCount(1);
+  await page.goto('./#/mela');
+  await expect(page.getByTestId('mela')).toBeVisible();
+  await expect(page.locator('.canvas3d')).toHaveCount(0);
 });

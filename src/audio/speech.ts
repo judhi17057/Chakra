@@ -20,6 +20,8 @@ export interface SpeakRequest {
   lang: Lang;
   /** Speed multiplier: 1 = normal, 0.7 = slow. */
   rate?: number;
+  /** Louder or softer than the normal volume, 0–1 (used when the app asks him to write). */
+  volume?: number;
 }
 
 export interface SpeakContext {
@@ -42,7 +44,7 @@ export interface SpeechDeps {
 export function createSpeaker(deps: SpeechDeps) {
   return async function speak(req: SpeakRequest, ctx: SpeakContext): Promise<SpeechSource> {
     const rate = req.rate ?? 1;
-    const volume = ctx.volume;
+    const volume = req.volume ?? ctx.volume;
 
     // 0. Home-word audio: English picture, home-language parent voice (single words only).
     if (

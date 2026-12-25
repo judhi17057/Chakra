@@ -237,6 +237,58 @@ const players: Record<
     src.stop(t + seconds + 0.1);
     return seconds;
   },
+  /** A piece clicks into place: a soft wooden knock. */
+  snap(c, out) {
+    [
+      [330, 0],
+      [494, 0.05],
+    ].forEach(([f, d]) => {
+      const t = c.currentTime + (d ?? 0);
+      const o = tone(c, f ?? 330, 'triangle');
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.17, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 0.2);
+    });
+    return 0.25;
+  },
+  /** Toy-train whistle: two breathy notes, never shrill. */
+  toot(c, out) {
+    const env = envelope(c, 0.1, 0.12, 0.42, 0.35);
+    [392, 494].forEach((f) => {
+      const o = tone(c, f, 'triangle');
+      o.connect(env);
+      o.start();
+      o.stop(c.currentTime + 1);
+    });
+    env.connect(out);
+    return 0.9;
+  },
+  /** Steam engine: soft puffs that speed up a little. */
+  chug(c, out, seconds) {
+    let t = c.currentTime;
+    const end = t + seconds;
+    let gap = 0.34;
+    while (t < end) {
+      const src = noiseSource(c);
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 620;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.2, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      src.connect(lp).connect(g).connect(out);
+      src.start(t);
+      src.stop(t + 0.2);
+      t += gap;
+      gap = Math.max(0.17, gap * 0.93);
+    }
+    return seconds;
+  },
 };
 
 /** Play a sound effect. Returns its length in seconds (0 when audio is unavailable or muted). */
@@ -249,4 +301,28 @@ export function playSfx(name: SoundName | undefined, seconds = 2.2): number {
   } catch {
     return 0;
   }
+}
+
+/** Five notes that climb as his wheel fills, so he can HEAR how far he is. */
+const SPOKE_NOTES = [523.25, 587.33, 659.25, 783.99, 880];
+export function playSpoke(n: number, full: boolean): void {
+  if (muted || volume === 0) return;
+  const c = audio();
+  if (!c || !master) return;
+  const notes = full
+    ? [523.25, 659.25, 783.99, 1046.5]
+    : [SPOKE_NOTES[Math.min(4, Math.max(0, n - 1))]!];
+  notes.forEach((f, i) => {
+    const t = c.currentTime + i * 0.13;
+    [1, 2].forEach((h) => {
+      const o = tone(c, f * h);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(h === 1 ? 0.15 : 0.03, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+      o.connect(g).connect(master!);
+      o.start(t);
+      o.stop(t + 1.4);
+    });
+  });
 }

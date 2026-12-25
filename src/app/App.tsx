@@ -9,6 +9,7 @@ import { requestPersist } from '../db/storage';
 import { isNativeApp } from '../native/platform';
 import { useDocumentLanguage } from '../i18n';
 import { useLibrary } from '../state/library';
+import { useMela } from '../state/mela';
 import { useSettings } from '../state/settings';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { parts, useRoute } from './router';
@@ -19,9 +20,9 @@ const ChoicesScreen = lazy(() => import('../features/choices/ChoicesScreen'));
 const SentencesScreen = lazy(() => import('../features/sentences/SentencesScreen'));
 const AllDoneScreen = lazy(() => import('../features/done/AllDoneScreen'));
 const ParentArea = lazy(() => import('../features/parent/ParentArea'));
-const RewardLayer = lazy(() =>
-  import('../themes/reward').then((m) => ({ default: m.RewardLayer })),
-);
+const WriteScreen = lazy(() => import('../features/write/WriteScreen'));
+const BuildScreen = lazy(() => import('../features/mela/BuildScreen'));
+const MelaScreen = lazy(() => import('../features/mela/MelaScreen'));
 
 /** After the first screen is up, quietly load the activities so they open instantly. */
 function prefetchActivities() {
@@ -30,7 +31,12 @@ function prefetchActivities() {
     void import('../features/words/WordsScreen');
     void import('../features/choices/ChoicesScreen');
     void import('../features/sentences/SentencesScreen');
-    void import('../themes/reward');
+    void import('../features/write/WriteScreen');
+    void import('../features/mela/BuildScreen');
+    void import('../features/mela/MelaScreen');
+    void import('../three/ToyStage');
+    void import('../three/TrainStage');
+    void import('../three/YardStage');
   };
   const w = window as Window & { requestIdleCallback?: (cb: () => void) => void };
   if (w.requestIdleCallback) w.requestIdleCallback(load);
@@ -48,7 +54,8 @@ export function App() {
     (async () => {
       await useSettings.getState().init();
       const id = useSettings.getState().profile?.id;
-      if (id && !cancelled) await useLibrary.getState().load(id);
+      if (id && !cancelled)
+        await Promise.all([useLibrary.getState().load(id), useMela.getState().load(id)]);
       initTTS();
       if (isNativeApp()) void import('../native/android').then((m) => m.initAndroid());
       else void requestPersist();
@@ -93,6 +100,15 @@ export function App() {
     case 'sentences':
       screen = <SentencesScreen />;
       break;
+    case 'trace':
+      screen = <WriteScreen />;
+      break;
+    case 'mela':
+      screen = <MelaScreen />;
+      break;
+    case 'build':
+      screen = <BuildScreen />;
+      break;
     case 'done':
       screen = <AllDoneScreen />;
       break;
@@ -103,12 +119,5 @@ export function App() {
       screen = <HomeScreen />;
   }
 
-  return (
-    <>
-      <Suspense fallback={<div className="splash" aria-busy="true" />}>{screen}</Suspense>
-      <Suspense fallback={null}>
-        <RewardLayer />
-      </Suspense>
-    </>
-  );
+  return <Suspense fallback={<div className="splash" aria-busy="true" />}>{screen}</Suspense>;
 }

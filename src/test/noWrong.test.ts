@@ -30,6 +30,9 @@ const CHILD_DIRS = [
   'src/features/sentences',
   'src/features/talker',
   'src/features/done',
+  'src/features/write',
+  'src/features/mela',
+  'src/three',
   'src/components',
   'src/themes',
   'src/illustrations',
@@ -69,7 +72,9 @@ describe('no "wrong" anywhere a child can see', () => {
   });
 
   it('there are no flashing or shaking animations in the styles', () => {
-    const css = readFileSync('src/styles/global.css', 'utf8');
+    const css = ['global', 'play']
+      .map((f) => readFileSync(`src/styles/${f}.css`, 'utf8'))
+      .join('\n');
     expect(css).not.toMatch(/@keyframes\s+(flash|blink|shake|strobe|pulse-fast)/i);
     expect(css).not.toMatch(/animation:[^;]*\b0\.[0-2]s[^;]*infinite/); // nothing fast and endless
   });

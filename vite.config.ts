@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         // Precache everything the app needs so it works fully offline after the first visit.
         // Only woff2 fonts are cached (every supported browser reads woff2).
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // No runtime caching rules: the app never calls the network after install.

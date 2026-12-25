@@ -7,7 +7,7 @@ import { getLinkedBlob, getMeta, setMeta } from '../db/db';
 import { getProfileId, getSettings } from '../state/settings';
 import { hasRecording, recordingLang } from '../state/library';
 import { playBlob, stopRecordingPlayback } from './media';
-import { playSfx, setSfxVolume } from './sfx';
+import { playSfx, playSpoke, setSfxVolume } from './sfx';
 import { createSpeaker, type SpeakRequest, type SpeechSource } from './speech';
 import { cancelTTS, hasVoice, speakTTS } from './tts';
 
@@ -121,4 +121,11 @@ export function sfx(name: Parameters<typeof playSfx>[0], seconds?: number): numb
   const s = getSettings();
   setSfxVolume(s.volume, s.muted);
   return playSfx(name, seconds);
+}
+
+/** The note for spoke `n` (1–5); a little tune when the wheel is full. */
+export function spokeSound(n: number, full: boolean): void {
+  const s = getSettings();
+  setSfxVolume(s.volume, s.muted);
+  playSpoke(n, full);
 }

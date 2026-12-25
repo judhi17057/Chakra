@@ -45,7 +45,7 @@ export function completed(pool: ResolvedSentence[], picked: Card[]): ResolvedSen
  */
 export const FIX_MAX_LEVEL = 3;
 
-export function ghostClass(level: number): string {
+export function ghostClass(level: number): 'ghost-strong' | 'ghost-faint' | 'ghost-none' {
   if (level <= 1) return 'ghost-strong';
   if (level === 2) return 'ghost-faint';
   return 'ghost-none';

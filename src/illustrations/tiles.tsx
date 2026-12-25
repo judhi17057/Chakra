@@ -57,17 +57,16 @@ export const tileDrawings: Record<TileId, Drawing> = {
   trace: () => (
     <g>
       <path
-        d="M22 86 L50 14 L78 86 M34 58 L66 58"
+        d="M14 88 L38 16 L62 88 M23 62 L53 62"
         fill="none"
-        stroke={C.grey}
-        strokeWidth={9}
+        stroke={C.pink}
+        strokeWidth={12}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeDasharray="2 10"
       />
-      <circle cx={22} cy={86} r={7} fill={C.green} {...T} />
-      <circle cx={50} cy={14} r={9} fill={C.ink} />
-      <circle cx={50} cy={14} r={4} fill={C.grey} />
+      <path d="M60 74 L84 24 L95 30 L71 79 L59 87 Z" fill={C.yellow} {...L} />
+      <path d="M60 74 L71 79 L59 87 Z" fill={C.cream} {...T} />
+      <path d="M84 24 L88 15 L99 21 L95 30 Z" fill={C.teal} {...T} />
     </g>
   ),
   things: () => (

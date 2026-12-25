@@ -1,3 +1,4 @@
+import { useState } from 'react';
 /** Settings for the active child. Changes save automatically on this device. */
 import { interests, languages, uiFor } from '../../content';
 import type { CategoryId, Lang, TileId } from '../../content/types';
@@ -11,6 +12,10 @@ import {
   useSettings,
   type Settings,
 } from '../../state/settings';
+import { speak } from '../../audio/engine';
+import { fill } from '../../content';
+import { useMela } from '../../state/mela';
+import { RecordControl } from './MediaControls';
 import { tipsFor, TIP_DISCLAIMER } from './tips';
 
 function Toggle({
@@ -153,6 +158,12 @@ export function SettingsPage() {
           />
         </div>
         <Toggle
+          label="3D pictures and 3D mela"
+          help="Turn this off if the phone feels slow or warm: he then sees still, flat pictures. Everything he built stays."
+          checked={s.pictures3d}
+          onChange={(v) => set('pictures3d', v)}
+        />
+        <Toggle
           label="Reduce motion"
           help="Turns off every animation. The device’s own “reduce motion” setting is always respected too."
           checked={s.reduceMotion}
@@ -176,8 +187,8 @@ export function SettingsPage() {
             ))}
           </select>
           <span className="help">
-            When time is up he finishes the current item, then sees a calm “All done” with a fan
-            slowly stopping.
+            When time is up he finishes the current item, then sees a calm “All done” as evening
+            comes to his mela and the rides slowly stop.
           </span>
         </div>
         <div className="field">
@@ -210,21 +221,10 @@ export function SettingsPage() {
             Difficulty always starts easy, rises slowly and drops back quietly when he needs help.
           </span>
         </div>
-        <div className="field">
-          <label htmlFor="tol">
-            Tracing tolerance (for Trace, coming later): {s.tracingTolerance}
-          </label>
-          <input
-            id="tol"
-            type="range"
-            min={1}
-            max={5}
-            step={1}
-            value={s.tracingTolerance}
-            onChange={(e) => set('tracingTolerance', Number(e.target.value))}
-          />
-        </div>
       </section>
+
+      <WriteSection />
+      <MelaSection />
 
       <section className="panel" aria-labelledby="s-tiles">
         <h2 id="s-tiles">Home screen tiles</h2>
@@ -317,6 +317,133 @@ export function SettingsPage() {
 
       <ResetSection />
     </>
+  );
+}
+
+function WriteSection() {
+  const s = useSettings((st) => st.settings);
+  const update = useSettings((st) => st.update);
+  const ask = fill(uiFor(s.language).write.ask, { x: uiFor(s.language).tiles.words });
+  return (
+    <section className="panel" aria-labelledby="s-write">
+      <h2 id="s-write">Write</h2>
+      <p className="help">
+        The app asks him out loud to write a word. When he has written it, the real thing appears
+        and works. A soft chime always comes first, so the voice is never a sudden surprise.
+      </p>
+      <div className="field">
+        <label htmlFor="ask-vol">
+          How loud it asks him: {Math.round(s.askVolume * 100)}% (separate from the main volume)
+        </label>
+        <input
+          id="ask-vol"
+          type="range"
+          min={0.2}
+          max={1}
+          step={0.05}
+          value={s.askVolume}
+          onChange={(e) => update({ askVolume: Number(e.target.value) })}
+        />
+        <span className="help">
+          The app cannot be louder than the phone: turn the phone’s media volume up too.
+        </span>
+      </div>
+      <button
+        type="button"
+        className="btn"
+        onClick={() =>
+          void speak({ key: 'write:try', text: ask, lang: s.language, volume: s.askVolume })
+        }
+      >
+        Hear how loud it is
+      </button>
+      <div className="field">
+        <span className="label">
+          Ask in your own voice: record “Please write this, then I will show you!” once. The app
+          says the word after it.
+        </span>
+        <RecordControl itemKey="write:ask" lang={s.language} label="asking him to write" />
+      </div>
+      <div className="field">
+        <label htmlFor="ask-again">If he has not started, ask again</label>
+        <select
+          id="ask-again"
+          value={s.writeReminders}
+          onChange={(e) => update({ writeReminders: Number(e.target.value) })}
+        >
+          <option value={0}>No, ask only once</option>
+          <option value={1}>1 more time</option>
+          <option value={2}>2 more times</option>
+          <option value={4}>4 more times</option>
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor="write-step">How much of the word he writes</label>
+        <select
+          id="write-step"
+          value={String(s.writeStep)}
+          onChange={(e) =>
+            update({
+              writeStep:
+                e.target.value === 'auto'
+                  ? 'auto'
+                  : (Number(e.target.value) as Exclude<Settings['writeStep'], 'auto'>),
+            })
+          }
+          data-testid="setting-write-step"
+        >
+          <option value="auto">Grow slowly by itself (recommended)</option>
+          <option value="0">Only the first letter; the wheel writes the rest</option>
+          <option value="1">The first two letters</option>
+          <option value="2">Whole short words, over dots</option>
+          <option value="3">Whole longer words, over dots</option>
+          <option value="4">Whole words, with only a faint guide</option>
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor="tol">
+          How far his finger may wander: {s.tracingTolerance} of 5 (5 is easiest)
+        </label>
+        <input
+          id="tol"
+          type="range"
+          min={1}
+          max={5}
+          step={1}
+          value={s.tracingTolerance}
+          onChange={(e) => update({ tracingTolerance: Number(e.target.value) })}
+        />
+      </div>
+    </section>
+  );
+}
+
+function MelaSection() {
+  const mela = useMela((m) => m.mela);
+  const [given, setGiven] = useState(0);
+  return (
+    <section className="panel" aria-labelledby="s-mela">
+      <h2 id="s-mela">His mela (rewards)</h2>
+      <p className="help">
+        Each thing he does lights part of his wheel. Five lit spokes give him a new ride to build,
+        and every ride stays in his mela for good. Nothing is ever taken away.
+      </p>
+      <p>
+        Rides built: <strong>{mela.rides.length}</strong> of 10. Spokes lit now:{' '}
+        <strong>{Math.floor(mela.steps / 6)}</strong> of 5.
+      </p>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => {
+          useMela.getState().earn('real-life', undefined, 0);
+          setGiven((n) => n + 1);
+        }}
+      >
+        Light a spoke for something he did in real life
+      </button>
+      {given > 0 && <p role="status">Lit {given}. He will see it on his wheel.</p>}
+    </section>
   );
 }
 
@@ -427,6 +554,7 @@ function ResetSection() {
             await resetProfileData(profileId);
             useSettings.getState().update({ ...DEFAULT_SETTINGS });
             await useLibrary.getState().load(profileId);
+            await useMela.getState().load(profileId);
           }}
         >
           Delete all data for this child

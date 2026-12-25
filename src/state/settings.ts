@@ -22,14 +22,22 @@ export interface Settings {
   volume: number;
   muted: boolean;
   reduceMotion: boolean;
+  /** Live 3D scenes and 3D pictures. Off = the original flat drawings. */
+  pictures3d: boolean;
   /** 0 = no limit. */
   sessionMinutes: number;
   /** Seconds of quiet before the app gently shows the answer once. */
   promptWaitSeconds: number;
   /** Text-to-speech speed for normal speech. */
   speechRate: number;
-  /** For Trace (later phase): how far the finger may wander, 1 (tight) – 5 (very wide). */
+  /** Write: how far the finger may wander from the letter, 1 (tight) – 5 (very wide). */
   tracingTolerance: number;
+  /** Write: how loud the app asks him to write, 0–1 (separate from the main volume). */
+  askVolume: number;
+  /** Write: how many times it asks again when he has not started. */
+  writeReminders: number;
+  /** Write: how much of the word he writes; 'auto' grows slowly (see WRITE_LEVELS). */
+  writeStep: 'auto' | 0 | 1 | 2 | 3 | 4;
   /** How quickly games get harder: 'gentle' needs more successes first. */
   difficulty: 'gentle' | 'steady';
   /** Current favourite: 'fan', 'wheel', 'washer' or any word id. */
@@ -69,14 +77,14 @@ export interface Settings {
 }
 
 /** Activities built so far. Others appear in settings as "coming in a later update". */
-export const AVAILABLE_TILES: TileId[] = ['talk', 'words', 'choices', 'sentences'];
+export const AVAILABLE_TILES: TileId[] = ['talk', 'words', 'choices', 'sentences', 'trace'];
 export const ALL_TILES: TileId[] = [
   'talk',
   'words',
   'choices',
   'sentences',
-  'play',
   'trace',
+  'play',
   'things',
   'day',
 ];
@@ -102,14 +110,18 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.7,
   muted: false,
   reduceMotion: false,
+  pictures3d: true,
   sessionMinutes: 10,
   promptWaitSeconds: 5,
   speechRate: 0.9,
   tracingTolerance: 4,
+  askVolume: 1,
+  writeReminders: 2,
+  writeStep: 'auto',
   difficulty: 'gentle',
   interest: 'fan',
   interestExpansion: 0,
-  homeTiles: ['talk', 'words', 'choices', 'sentences'],
+  homeTiles: ['talk', 'words', 'choices', 'sentences', 'trace'],
   wordCategories: [
     'favourites',
     'food',
@@ -165,6 +177,55 @@ interface SettingsState {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+/** A change that has not safely reached the database yet. */
+let unsaved: { id: string; settings: Settings } | null = null;
+const UNSAVED_KEY = 'chakra.unsaved';
+
+function save(): void {
+  const change = unsaved;
+  if (!change) return;
+  void saveSettings(change.id, change.settings).then(
+    () => {
+      if (unsaved !== change) return;
+      unsaved = null;
+      // Safely stored: an older kept copy must never come back later.
+      try {
+        localStorage.removeItem(UNSAVED_KEY);
+      } catch {
+        /* nothing was kept */
+      }
+    },
+    () => undefined,
+  );
+}
+
+/**
+ * Leaving the app straight after changing something must not lose the change. A database
+ * write can be cut off as the page closes, so the change waits in localStorage instead.
+ */
+function keepUnsaved(): void {
+  if (!unsaved) return;
+  try {
+    localStorage.setItem(UNSAVED_KEY, JSON.stringify(unsaved));
+  } catch {
+    /* private mode: the normal save is still on its way */
+  }
+}
+function takeUnsaved(id: string): Settings | undefined {
+  try {
+    const kept = JSON.parse(localStorage.getItem(UNSAVED_KEY) ?? 'null') as typeof unsaved;
+    localStorage.removeItem(UNSAVED_KEY);
+    return kept?.id === id ? kept.settings : undefined;
+  } catch {
+    return undefined;
+  }
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', keepUnsaved);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') keepUnsaved();
+  });
+}
 
 export const useSettings = create<SettingsState>((set, get) => ({
   ready: false,
@@ -186,7 +247,15 @@ export const useSettings = create<SettingsState>((set, get) => ({
     const wanted = readActiveId();
     const profile = profiles.find((p) => p.id === wanted) ?? profiles[0]!;
     writeActiveId(profile.id);
-    const stored = await loadSettings<Partial<Settings>>(profile.id);
+    const kept = takeUnsaved(profile.id);
+    if (kept) await saveSettings(profile.id, kept);
+    const stored = kept ?? (await loadSettings<Partial<Settings>>(profile.id));
+    // The Talker did not exist when these settings were saved: show its tile once.
+    if (stored?.homeTiles && !('talkerRows' in stored) && !stored.homeTiles.includes('talk'))
+      stored.homeTiles = ['talk', ...stored.homeTiles];
+    // The same for Write.
+    if (stored?.homeTiles && !('askVolume' in stored) && !stored.homeTiles.includes('trace'))
+      stored.homeTiles = [...stored.homeTiles, 'trace'];
     set({ ready: true, profile, settings: { ...DEFAULT_SETTINGS, ...stored } });
   },
 
@@ -196,7 +265,8 @@ export const useSettings = create<SettingsState>((set, get) => ({
     const id = get().profile?.id;
     if (!id) return;
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => void saveSettings(id, settings), 250);
+    unsaved = { id, settings };
+    saveTimer = setTimeout(save, 250);
   },
 
   async updateProfile(patch) {

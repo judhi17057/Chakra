@@ -287,5 +287,7 @@ export async function resetProfileData(profileId: string): Promise<void> {
     for (const k of keys) await tx.store.delete(k as never);
     await tx.done;
   }
+  for (const k of await d.getAllKeys('meta'))
+    if (k.endsWith(`:${profileId}`)) await d.delete('meta', k);
   await d.delete('settings', profileId);
 }
